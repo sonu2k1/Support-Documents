@@ -11,6 +11,31 @@ export interface CustomField {
   isLink?: boolean;
 }
 
+export type ConsentTemplateId = "temp1" | "temp2";
+
+export interface ConsentTemplateConfig {
+  id: ConsentTemplateId;
+  name: string;
+  description: string;
+}
+
+export const CONSENT_TEMPLATES: ConsentTemplateConfig[] = [
+  {
+    id: "temp1",
+    name: "Temp 1",
+    description: "Original 2-page Consent Form",
+  },
+  {
+    id: "temp2",
+    name: "Temp 2",
+    description: "Single-page Opt-In Authorization",
+  },
+];
+
+export function getConsentTemplateConfig(id?: ConsentTemplateId): ConsentTemplateConfig {
+  return CONSENT_TEMPLATES.find((t) => t.id === id) || CONSENT_TEMPLATES[0];
+}
+
 export interface CompanyInfo {
   legalCompany: string;
   dba: string;
@@ -21,6 +46,7 @@ export interface CompanyInfo {
   effectiveDate: string;
   privacyPolicyUrl?: string;
   termsUrl?: string;
+  consentTemplate?: ConsentTemplateId;
   // Dynamic list of sample messages (Add / Edit / Delete)
   sampleMessages: SampleMessageItem[];
   // Dynamic list of custom fields (Add / Edit / Delete)

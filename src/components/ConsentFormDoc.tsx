@@ -1,5 +1,5 @@
 import React from "react";
-import { CompanyInfo } from "../types/document";
+import { CompanyInfo, getConsentTemplateConfig } from "../types/document";
 
 interface DocProps {
   info: CompanyInfo;
@@ -10,6 +10,7 @@ export const ConsentFormDoc: React.FC<DocProps> = ({ info, highlight }) => {
   const brand = info.dba.trim() || info.legalCompany || "[Brand / Legal Company]";
   const privacyUrl = info.privacyPolicyUrl || `${info.website}/privacy-policy`;
   const termsUrl = info.termsUrl || `${info.website}/terms-and-conditions`;
+  const tpl = getConsentTemplateConfig(info.consentTemplate);
 
   const mark = (val: string, fallback: string = "") => {
     const text = val || fallback;
@@ -21,6 +22,154 @@ export const ConsentFormDoc: React.FC<DocProps> = ({ info, highlight }) => {
     );
   };
 
+  if (tpl.id === "temp2") {
+    return (
+      <div className="space-y-6">
+        <div className="doc-page max-w-[820px] mx-auto px-10 py-10 sm:px-14 sm:py-12 bg-white text-slate-900 font-sans text-[13px] leading-relaxed select-text shadow-md border border-slate-200 relative">
+          {/* Header */}
+          <div className="text-center mb-6">
+            <h1 className="text-[19px] font-bold text-[#1B365D] tracking-tight uppercase">
+              SMS CONSENT &amp; CUSTOMER CARE OPT-IN AUTHORIZATION
+            </h1>
+            <p className="text-[13px] text-slate-600 font-medium mt-1">
+              {mark(brand)}
+            </p>
+          </div>
+
+          {/* Company Details */}
+          <div className="space-y-1 mb-5 text-slate-800">
+            <div>
+              <span className="font-bold">Legal company: </span>
+              {mark(info.legalCompany, "[Legal Company]")}
+            </div>
+            <div>
+              <span className="font-bold">Website: </span>
+              <a
+                href={info.website}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[#1155cc] underline hover:text-blue-800"
+              >
+                {mark(info.website, "[Website URL]")}
+              </a>
+            </div>
+            <div>
+              <span className="font-bold">Business address: </span>
+              {mark(info.businessAddress, "[Business Address]")}
+            </div>
+            {info.customFields?.map((field) => (
+              <div key={field.id}>
+                <span className="font-bold">{field.label}: </span>
+                {mark(field.value)}
+              </div>
+            ))}
+          </div>
+
+          {/* SMS Consent */}
+          <h3 className="text-[14.5px] font-bold text-[#1B365D] mb-1.5">
+            SMS Consent
+          </h3>
+          <p className="text-slate-800 mb-2">
+            By providing your mobile phone number and checking the consent option below, you agree to receive SMS/text messages from {mark(brand)} at the number you provide. Messages may relate to the following customer-care and employment-related activities:
+          </p>
+          <ul className="list-disc pl-5 space-y-0.5 text-slate-800 mb-2.5">
+            <li>Customer support communications</li>
+            <li>Job application status and application-related updates</li>
+            <li>Interview scheduling and interview reminders</li>
+            <li>Appointment reminders</li>
+            <li>Employment onboarding and documentation assistance</li>
+            <li>Account notifications</li>
+            <li>Follow-up communications related to your inquiry or application</li>
+          </ul>
+          <p className="text-slate-800 mb-4">
+            Message frequency may vary. Message and data rates may apply. Consent to receive SMS messages is not a condition of employment.
+          </p>
+
+          {/* SMS Program Disclosures */}
+          <h3 className="text-[14.5px] font-bold text-[#1B365D] mb-1.5">
+            SMS Program Disclosures
+          </h3>
+          <ul className="list-disc pl-5 space-y-0.5 text-slate-800 mb-4">
+            <li>Reply <strong>STOP</strong> at any time to opt out of SMS messages.</li>
+            <li>Reply <strong>HELP</strong> for assistance.</li>
+            <li>Message and data rates may apply; message frequency varies.</li>
+            <li>{mark(brand)} does not share mobile numbers or SMS consent with third parties or affiliates for their own marketing or promotional purposes.</li>
+          </ul>
+
+          {/* Privacy Policy & Terms */}
+          <h3 className="text-[14.5px] font-bold text-[#1B365D] mb-1.5">
+            Privacy Policy &amp; Terms
+          </h3>
+          <div className="space-y-0.5 mb-5 text-slate-700 text-[12.5px]">
+            <div>
+              <span className="font-semibold">Privacy Policy: </span>
+              <a
+                href={privacyUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[#1155cc] underline break-all"
+              >
+                {mark(privacyUrl)}
+              </a>
+            </div>
+            <div>
+              <span className="font-semibold">Terms &amp; Conditions: </span>
+              <a
+                href={termsUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[#1155cc] underline break-all"
+              >
+                {mark(termsUrl)}
+              </a>
+            </div>
+          </div>
+
+          {/* YES / NO Opt-In Box */}
+          <div className="border border-slate-300 bg-slate-50/70 rounded-sm mb-6 divide-y divide-slate-300 text-[12.5px]">
+            <div className="p-3 flex items-start gap-2.5">
+              <span className="w-3.5 h-3.5 border border-slate-700 bg-white inline-block flex-shrink-0 mt-0.5" />
+              <p className="text-slate-800">
+                <strong>YES — I agree</strong> to receive SMS/text messages from {mark(brand)} about the message categories described in this form. I understand that message frequency may vary, message and data rates may apply, and I can reply STOP to opt out or HELP for assistance.
+              </p>
+            </div>
+            <div className="p-3 flex items-start gap-2.5">
+              <span className="w-3.5 h-3.5 border border-slate-700 bg-white inline-block flex-shrink-0 mt-0.5" />
+              <p className="text-slate-800">
+                <strong>NO — I do not agree</strong> to receive SMS/text messages. I understand that I may still contact {mark(brand)} through other available channels.
+              </p>
+            </div>
+          </div>
+
+          {/* Customer Information */}
+          <h3 className="text-[14.5px] font-bold text-[#1B365D] mb-3">
+            Customer Information
+          </h3>
+          <div className="space-y-4 mb-5 text-[12.5px]">
+            {[
+              "Customer Name:",
+              "Mobile Phone Number:",
+              "Email Address:",
+              "Customer Signature:",
+              "Date:",
+            ].map((label) => (
+              <div key={label} className="flex items-end gap-4">
+                <span className="text-slate-700 w-40 flex-shrink-0">{label}</span>
+                <div className="flex-1 border-b border-slate-400 h-4" />
+              </div>
+            ))}
+          </div>
+
+          {/* Footer Note */}
+          <p className="text-[11px] text-slate-500 pt-1">
+            Please retain a copy of this authorization for your records. Only select YES if you wish to receive the SMS message categories listed above.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Temp 1: Original 2-page Consent Form
   return (
     <div className="space-y-8">
       {/* PAGE 1 */}

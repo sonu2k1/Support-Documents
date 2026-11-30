@@ -1,7 +1,7 @@
 import { jsPDF } from "jspdf";
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
-import { CompanyInfo, ActiveDocType, getDefaultSampleMessagesList } from "../types/document";
+import { CompanyInfo, ActiveDocType, getDefaultSampleMessagesList, getConsentTemplateConfig } from "../types/document";
 
 // Exact colors matching Word Office Theme from user image
 const COLOR_TITLE = [54, 96, 145] as const;      // #366091 - Word Title Blue
@@ -411,11 +411,183 @@ export function generateConsentPdf(info: CompanyInfo): jsPDF {
   });
 
   const pageWidth = doc.internal.pageSize.getWidth();
-  const pageHeight = doc.internal.pageSize.getHeight();
   const margin = 54;
   const contentWidth = pageWidth - margin * 2;
-  let y = margin + 10;
   const brand = info.dba.trim() || info.legalCompany;
+  const tpl = getConsentTemplateConfig(info.consentTemplate);
+
+  if (tpl.id === "temp2") {
+    const NAVY = [27, 54, 93] as const; // #1B365D
+    const privUrl = info.privacyPolicyUrl || `${info.website}/privacy-policy`;
+    const trmUrl = info.termsUrl || `${info.website}/terms-and-conditions`;
+    let y = 46;
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(14);
+    doc.setTextColor(...NAVY);
+    doc.text("SMS CONSENT & CUSTOMER CARE OPT-IN AUTHORIZATION", pageWidth / 2, y, { align: "center" });
+    y += 16;
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    doc.setTextColor(71, 85, 105);
+    doc.text(brand, pageWidth / 2, y, { align: "center" });
+    y += 22;
+
+    const addRow = (label: string, val: string) => {
+      if (!val) return;
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9.5);
+      doc.setTextColor(30, 41, 59);
+      doc.text(label, margin, y);
+      const lw = doc.getTextWidth(label);
+      doc.setFont("helvetica", "normal");
+      const lines = doc.splitTextToSize(val, contentWidth - lw);
+      doc.text(lines, margin + lw, y);
+      y += lines.length * 13 + 2;
+    };
+
+    addRow("Legal company: ", info.legalCompany);
+    addRow("Website: ", info.website);
+    addRow("Business address: ", info.businessAddress);
+    info.customFields?.forEach((f) => addRow(`${f.label}: `, f.value));
+    y += 10;
+
+    // SMS Consent
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(11);
+    doc.setTextColor(...NAVY);
+    doc.text("SMS Consent", margin, y);
+    y += 14;
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(30, 41, 59);
+    const intro2 = `By providing your mobile phone number and checking the consent option below, you agree to receive SMS/text messages from ${brand} at the number you provide. Messages may relate to the following customer-care and employment-related activities:`;
+    const intro2Lines = doc.splitTextToSize(intro2, contentWidth);
+    doc.text(intro2Lines, margin, y);
+    y += intro2Lines.length * 12 + 4;
+
+    [
+      "Customer support communications",
+      "Job application status and application-related updates",
+      "Interview scheduling and interview reminders",
+      "Appointment reminders",
+      "Employment onboarding and documentation assistance",
+      "Account notifications",
+      "Follow-up communications related to your inquiry or application",
+    ].forEach((b) => {
+      doc.text("•  " + b, margin + 6, y);
+      y += 12.5;
+    });
+    y += 4;
+    const freqText = "Message frequency may vary. Message and data rates may apply. Consent to receive SMS messages is not a condition of employment.";
+    const freqLines = doc.splitTextToSize(freqText, contentWidth);
+    doc.text(freqLines, margin, y);
+    y += freqLines.length * 12 + 10;
+
+    // SMS Program Disclosures
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(11);
+    doc.setTextColor(...NAVY);
+    doc.text("SMS Program Disclosures", margin, y);
+    y += 14;
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(30, 41, 59);
+    [
+      "Reply STOP at any time to opt out of SMS messages.",
+      "Reply HELP for assistance.",
+      "Message and data rates may apply; message frequency varies.",
+      `${brand} does not share mobile numbers or SMS consent with third parties or affiliates for their own marketing or promotional purposes.`,
+    ].forEach((d) => {
+      const dLines = doc.splitTextToSize("•  " + d, contentWidth - 8);
+      doc.text(dLines, margin + 6, y);
+      y += dLines.length * 12.5;
+    });
+    y += 8;
+
+    // Privacy Policy & Terms
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(11);
+    doc.setTextColor(...NAVY);
+    doc.text("Privacy Policy & Terms", margin, y);
+    y += 14;
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.5);
+    doc.setTextColor(51, 65, 85);
+    const pLines2 = doc.splitTextToSize(`Privacy Policy: ${privUrl}`, contentWidth);
+    doc.text(pLines2, margin, y);
+    y += pLines2.length * 11 + 2;
+    const tLines2 = doc.splitTextToSize(`Terms & Conditions: ${trmUrl}`, contentWidth);
+    doc.text(tLines2, margin, y);
+    y += tLines2.length * 11 + 10;
+
+    // YES / NO Box
+    const yesText = `YES — I agree to receive SMS/text messages from ${brand} about the message categories described in this form. I understand that message frequency may vary, message and data rates may apply, and I can reply STOP to opt out or HELP for assistance.`;
+    const noText = `NO — I do not agree to receive SMS/text messages. I understand that I may still contact ${brand} through other available channels.`;
+    const yesLines = doc.splitTextToSize(yesText, contentWidth - 32);
+    const noLines = doc.splitTextToSize(noText, contentWidth - 32);
+    const yesH = yesLines.length * 11.5 + 14;
+    const noH = noLines.length * 11.5 + 14;
+
+    doc.setFillColor(248, 250, 252);
+    doc.setDrawColor(203, 213, 225);
+    doc.setLineWidth(0.8);
+    doc.rect(margin, y, contentWidth, yesH + noH, "FD");
+    doc.line(margin, y + yesH, margin + contentWidth, y + yesH);
+
+    doc.setDrawColor(51, 65, 85);
+    doc.rect(margin + 10, y + 9, 8, 8);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.5);
+    doc.setTextColor(30, 41, 59);
+    doc.text(yesLines, margin + 24, y + 16);
+
+    doc.rect(margin + 10, y + yesH + 9, 8, 8);
+    doc.text(noLines, margin + 24, y + yesH + 16);
+    y += yesH + noH + 18;
+
+    // Customer Information
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(11);
+    doc.setTextColor(...NAVY);
+    doc.text("Customer Information", margin, y);
+    y += 18;
+
+    [
+      "Customer Name:",
+      "Mobile Phone Number:",
+      "Email Address:",
+      "Customer Signature:",
+      "Date:",
+    ].forEach((field) => {
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9);
+      doc.setTextColor(51, 65, 85);
+      doc.text(field, margin, y);
+      doc.setDrawColor(148, 163, 184);
+      doc.setLineWidth(0.7);
+      doc.line(margin + 125, y + 1, margin + contentWidth, y + 1);
+      y += 22;
+    });
+
+    y += 4;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
+    doc.setTextColor(100, 116, 139);
+    doc.text(
+      "Please retain a copy of this authorization for your records. Only select YES if you wish to receive the SMS message categories listed above.",
+      margin,
+      y
+    );
+
+    return doc;
+  }
+
+  let y = margin + 10;
 
   // Main Title (#366091, Times Bold)
   doc.setFont("times", "bold");
@@ -476,7 +648,7 @@ export function generateConsentPdf(info: CompanyInfo): jsPDF {
   y += introLines.length * 16 + 10;
 
   // Bullets
-  const bulletItems = [
+  [
     "Customer support communications",
     "Application updates",
     "Interview scheduling",
@@ -484,9 +656,7 @@ export function generateConsentPdf(info: CompanyInfo): jsPDF {
     "Employment onboarding assistance",
     "Account notifications",
     "Follow-up communications",
-  ];
-
-  bulletItems.forEach((b) => {
+  ].forEach((b) => {
     doc.setFont("times", "normal");
     doc.setFontSize(11);
     doc.setTextColor(...COLOR_TEXT);

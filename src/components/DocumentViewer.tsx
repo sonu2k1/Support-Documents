@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { CompanyInfo, ActiveDocType } from "../types/document";
+import { CompanyInfo, ActiveDocType, CONSENT_TEMPLATES, ConsentTemplateId, getConsentTemplateConfig } from "../types/document";
 import { PrivacyPolicyDoc } from "./PrivacyPolicyDoc";
 import { TermsConditionsDoc } from "./TermsConditionsDoc";
 import { ConsentFormDoc } from "./ConsentFormDoc";
@@ -23,7 +23,9 @@ import {
   Check,
   X,
   AlertCircle,
-  RotateCcw
+  RotateCcw,
+  LayoutTemplate,
+  ChevronDown
 } from "lucide-react";
 
 interface DocumentViewerProps {
@@ -51,6 +53,26 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
     Partial<Record<ActiveDocType, string>>
   >({});
   const [docResetKey, setDocResetKey] = useState<number>(0);
+  const [showTemplateMenu, setShowTemplateMenu] = useState<boolean>(false);
+
+  const currentConsentTemplate = getConsentTemplateConfig(formData.consentTemplate);
+
+  const handleSelectConsentTemplate = (templateId: ConsentTemplateId) => {
+    setFormData({
+      ...formData,
+      consentTemplate: templateId,
+    });
+    // Clear manual override on consent form so the newly chosen template renders
+    setManualHtmlOverrides((prev) => {
+      if (!prev.consent) return prev;
+      const next = { ...prev };
+      delete next.consent;
+      return next;
+    });
+    setDocResetKey((k) => k + 1);
+    setIsEditingManually(false);
+    setShowTemplateMenu(false);
+  };
 
   const saveCurrentManualEdits = () => {
     if (isEditingManually && docContainerRef.current) {
@@ -83,6 +105,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
   const handleSwitchDoc = (doc: ActiveDocType) => {
     saveCurrentManualEdits();
     setIsEditingManually(false);
+    setShowTemplateMenu(false);
     setActiveDoc(doc);
   };
 
@@ -345,6 +368,58 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                 Reset Edits
               </button>
             )}
+
+            {/* Template Switcher (Only for SMS Consent Form) */}
+            {activeDoc === "consent" && (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setShowTemplateMenu((v) => !v)}
+                  title="Change SMS Consent Form template"
+                  className="h-10 px-3.5 text-xs font-semibold text-slate-800 bg-white/95 hover:bg-slate-50 border border-slate-200 rounded-full shadow-md flex items-center gap-1.5 transition active:scale-95"
+                >
+                  <LayoutTemplate className="w-3.5 h-3.5 text-indigo-600 flex-shrink-0" />
+                  <span className="whitespace-nowrap">Template: {currentConsentTemplate.name}</span>
+                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
+                </button>
+
+                {showTemplateMenu && (
+                  <div className="absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-slate-200 p-1.5 z-30">
+                    <div className="px-2.5 py-1.5 text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
+                      Choose Consent Form Template
+                    </div>
+                    {CONSENT_TEMPLATES.map((tpl) => {
+                      const isSelected = currentConsentTemplate.id === tpl.id;
+                      return (
+                        <button
+                          key={tpl.id}
+                          type="button"
+                          onClick={() => handleSelectConsentTemplate(tpl.id)}
+                          className={`w-full text-left px-3 py-2 rounded-xl transition flex items-start justify-between gap-2 ${
+                            isSelected
+                              ? "bg-indigo-50 text-indigo-900"
+                              : "hover:bg-slate-50 text-slate-700"
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <div className="text-xs font-semibold flex items-center gap-1.5">
+                              {tpl.name}
+                            </div>
+                            <div className="text-[11px] text-slate-500 leading-snug mt-0.5">
+                              {tpl.description}
+                            </div>
+                          </div>
+                          {isSelected && (
+                            <Check className="w-4 h-4 text-indigo-600 flex-shrink-0 mt-0.5" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
             <button
               type="button"
               onClick={handleToggleEditManually}
