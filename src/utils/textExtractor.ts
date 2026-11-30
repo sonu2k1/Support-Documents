@@ -1,4 +1,4 @@
-import { CompanyInfo, ActiveDocType, getDefaultSampleMessagesList } from "../types/document";
+import { CompanyInfo, ActiveDocType, getDefaultSampleMessagesList, getConsentTemplateConfig } from "../types/document";
 
 export type DocBlock =
   | { type: "title"; text: string; align?: "center" | "left" }
@@ -253,6 +253,80 @@ export function getStructuredDocumentData(
     blocks.push({ type: "key_value", key: "Phone: ", value: info.phoneNumber });
     blocks.push({ type: "key_value", key: "Email: ", value: info.email });
   } else {
+    const tpl = getConsentTemplateConfig(info.consentTemplate);
+    if (tpl.id === "temp2") {
+      blocks.push({
+        type: "title",
+        text: "SMS CONSENT & CUSTOMER CARE OPT-IN AUTHORIZATION",
+        align: "center",
+      });
+      blocks.push({ type: "subtitle", text: brand, align: "center" });
+
+      blocks.push({ type: "key_value", key: "Legal company: ", value: info.legalCompany });
+      blocks.push({ type: "key_value", key: "Website: ", value: info.website, isLink: true });
+      blocks.push({ type: "key_value", key: "Business address: ", value: info.businessAddress });
+      (info.customFields || []).forEach((f) => {
+        if (f.label && f.value) {
+          blocks.push({ type: "key_value", key: `${f.label}: `, value: f.value });
+        }
+      });
+
+      blocks.push({ type: "heading", text: "SMS Consent" });
+      blocks.push({
+        type: "paragraph",
+        text: `By providing your mobile phone number and checking the consent option below, you agree to receive SMS/text messages from ${brand} at the number you provide. Messages may relate to the following customer-care and employment-related activities:`,
+      });
+      [
+        "Customer support communications",
+        "Job application status and application-related updates",
+        "Interview scheduling and interview reminders",
+        "Appointment reminders",
+        "Employment onboarding and documentation assistance",
+        "Account notifications",
+        "Follow-up communications related to your inquiry or application",
+      ].forEach((b) => blocks.push({ type: "bullet", text: b }));
+      blocks.push({
+        type: "paragraph",
+        text: "Message frequency may vary. Message and data rates may apply. Consent to receive SMS messages is not a condition of employment.",
+      });
+
+      blocks.push({ type: "heading", text: "SMS Program Disclosures" });
+      [
+        "Reply STOP at any time to opt out of SMS messages.",
+        "Reply HELP for assistance.",
+        "Message and data rates may apply; message frequency varies.",
+        `${brand} does not share mobile numbers or SMS consent with third parties or affiliates for their own marketing or promotional purposes.`,
+      ].forEach((b) => blocks.push({ type: "bullet", text: b }));
+
+      blocks.push({ type: "heading", text: "Privacy Policy & Terms" });
+      blocks.push({ type: "key_value", key: "Privacy Policy: ", value: privacyUrl, isLink: true });
+      blocks.push({ type: "key_value", key: "Terms & Conditions: ", value: termsUrl, isLink: true });
+
+      blocks.push({
+        type: "checkbox",
+        text: `YES — I agree to receive SMS/text messages from ${brand} about the message categories described in this form. I understand that message frequency may vary, message and data rates may apply, and I can reply STOP to opt out or HELP for assistance.`,
+      });
+      blocks.push({
+        type: "checkbox",
+        text: `NO — I do not agree to receive SMS/text messages. I understand that I may still contact ${brand} through other available channels.`,
+      });
+
+      blocks.push({ type: "heading", text: "Customer Information" });
+      [
+        "Customer Name:",
+        "Mobile Phone Number:",
+        "Email Address:",
+        "Customer Signature:",
+        "Date:",
+      ].forEach((label) => blocks.push({ type: "signature", label }));
+
+      blocks.push({
+        type: "paragraph",
+        text: "Please retain a copy of this authorization for your records. Only select YES if you wish to receive the SMS message categories listed above.",
+      });
+      return { title, content, blocks };
+    }
+
     blocks.push({
       type: "title",
       text: "SMS Consent – Customer Care Opt-In Authorization",
