@@ -36,6 +36,26 @@ export function getConsentTemplateConfig(id?: ConsentTemplateId): ConsentTemplat
   return CONSENT_TEMPLATES.find((t) => t.id === id) || CONSENT_TEMPLATES[0];
 }
 
+export const BUSINESS_USE_CASES = [
+  "Two-factor Authentication",
+  "Account Notification",
+  "Customer Care",
+  "Delivery Notification",
+  "Fraud Alert",
+  "Higher Education",
+  "Marketing",
+  "Polling and Voting",
+  "Public Service Announcement",
+] as const;
+
+export type BusinessUseCase = (typeof BUSINESS_USE_CASES)[number];
+
+export interface OptInFormContent {
+  purposePhrase: string;
+  bullets: string[];
+  conditionText: string;
+}
+
 export interface CompanyInfo {
   legalCompany: string;
   dba: string;
@@ -47,6 +67,12 @@ export interface CompanyInfo {
   privacyPolicyUrl?: string;
   termsUrl?: string;
   consentTemplate?: ConsentTemplateId;
+  // AI-extracted / generated 10DLC campaign details
+  businessIndustry?: string;
+  selectedUseCases?: BusinessUseCase[];
+  useCaseDescription?: string;
+  optInWorkflow?: string;
+  optInForm?: OptInFormContent;
   // Dynamic list of sample messages (Add / Edit / Delete)
   sampleMessages: SampleMessageItem[];
   // Dynamic list of custom fields (Add / Edit / Delete)
@@ -55,9 +81,10 @@ export interface CompanyInfo {
 
 export type ActiveDocType = 'privacy' | 'terms' | 'consent';
 
-export function getDefaultSampleMessagesList(brand: string, website: string): SampleMessageItem[] {
+export function getDefaultSampleMessagesList(brand: string, website: string, phone?: string): SampleMessageItem[] {
   const b = brand || "Example Brand";
   const w = website || "https://www.example.com";
+  const p = phone || "+15551234567";
   return [
     {
       id: "sample-1",
@@ -67,7 +94,7 @@ export function getDefaultSampleMessagesList(brand: string, website: string): Sa
     {
       id: "sample-2",
       title: "Customer Care",
-      message: `${b}: Hi, this is Alyssa. We've updated your availability through Friday as requested. Your recruiter will contact you when a matching opportunity becomes available. Remember to update your availability Monday–Friday by 8:00 AM at ${w} using your email as your username.`,
+      message: `${b}: Hi, this is Alyssa. We've updated your availability through Friday as requested. Your recruiter will contact you when a matching opportunity becomes available. For assistance call ${p} or visit ${w}.`,
     },
     {
       id: "sample-3",
@@ -87,6 +114,6 @@ export const INITIAL_COMPANY_DATA: CompanyInfo = {
   effectiveDate: "July 2026",
   privacyPolicyUrl: "https://www.example.com/privacy-policy",
   termsUrl: "https://www.example.com/terms-and-conditions",
-  sampleMessages: getDefaultSampleMessagesList("Example Brand", "https://www.example.com"),
+  sampleMessages: getDefaultSampleMessagesList("Example Brand", "https://www.example.com", "+15551234567"),
   customFields: [],
 };

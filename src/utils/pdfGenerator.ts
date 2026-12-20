@@ -415,6 +415,13 @@ export function generateConsentPdf(info: CompanyInfo): jsPDF {
   const contentWidth = pageWidth - margin * 2;
   const brand = info.dba.trim() || info.legalCompany;
   const tpl = getConsentTemplateConfig(info.consentTemplate);
+  const activePurpose = info.optInForm?.purposePhrase?.trim() || "Customer Care purposes";
+  const activeCondition =
+    info.optInForm?.conditionText?.trim() || "Consent is not a condition of employment.";
+  const customBullets =
+    info.optInForm?.bullets && info.optInForm.bullets.length > 0
+      ? info.optInForm.bullets
+      : null;
 
   if (tpl.id === "temp2") {
     const NAVY = [27, 54, 93] as const; // #1B365D
@@ -463,12 +470,12 @@ export function generateConsentPdf(info: CompanyInfo): jsPDF {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
     doc.setTextColor(30, 41, 59);
-    const intro2 = `By providing your mobile phone number and checking the consent option below, you agree to receive SMS/text messages from ${brand} at the number you provide. Messages may relate to the following customer-care and employment-related activities:`;
+    const intro2 = `By providing your mobile phone number and checking the consent option below, you agree to receive SMS/text messages from ${brand} at the number you provide for ${activePurpose}. Messages may include:`;
     const intro2Lines = doc.splitTextToSize(intro2, contentWidth);
     doc.text(intro2Lines, margin, y);
     y += intro2Lines.length * 12 + 4;
 
-    [
+    (customBullets || [
       "Customer support communications",
       "Job application status and application-related updates",
       "Interview scheduling and interview reminders",
@@ -476,12 +483,12 @@ export function generateConsentPdf(info: CompanyInfo): jsPDF {
       "Employment onboarding and documentation assistance",
       "Account notifications",
       "Follow-up communications related to your inquiry or application",
-    ].forEach((b) => {
+    ]).forEach((b) => {
       doc.text("•  " + b, margin + 6, y);
       y += 12.5;
     });
     y += 4;
-    const freqText = "Message frequency may vary. Message and data rates may apply. Consent to receive SMS messages is not a condition of employment.";
+    const freqText = `Message frequency may vary. Message and data rates may apply. ${activeCondition}`;
     const freqLines = doc.splitTextToSize(freqText, contentWidth);
     doc.text(freqLines, margin, y);
     y += freqLines.length * 12 + 10;
@@ -642,13 +649,13 @@ export function generateConsentPdf(info: CompanyInfo): jsPDF {
   doc.setFont("times", "normal");
   doc.setFontSize(11);
   doc.setTextColor(...COLOR_TEXT);
-  const intro = `By providing your phone number and signing this form, you expressly consent to receive SMS/text messages from ${brand} for Customer Care purposes. You may receive:`;
+  const intro = `By providing your phone number and signing this form, you expressly consent to receive SMS/text messages from ${brand} for ${activePurpose}. You may receive:`;
   const introLines = doc.splitTextToSize(intro, contentWidth);
   doc.text(introLines, margin, y);
   y += introLines.length * 16 + 10;
 
   // Bullets
-  [
+  (customBullets || [
     "Customer support communications",
     "Application updates",
     "Interview scheduling",
@@ -656,7 +663,7 @@ export function generateConsentPdf(info: CompanyInfo): jsPDF {
     "Employment onboarding assistance",
     "Account notifications",
     "Follow-up communications",
-  ].forEach((b) => {
+  ]).forEach((b) => {
     doc.setFont("times", "normal");
     doc.setFontSize(11);
     doc.setTextColor(...COLOR_TEXT);
@@ -677,7 +684,7 @@ export function generateConsentPdf(info: CompanyInfo): jsPDF {
     "Message frequency may vary.",
     "Reply HELP for assistance.",
     "Reply STOP at any time to opt out.",
-    "Consent is not a condition of employment.",
+    activeCondition,
     "We do not share mobile numbers with third parties for marketing.",
   ];
 

@@ -254,6 +254,14 @@ export function getStructuredDocumentData(
     blocks.push({ type: "key_value", key: "Email: ", value: info.email });
   } else {
     const tpl = getConsentTemplateConfig(info.consentTemplate);
+    const activePurpose = info.optInForm?.purposePhrase?.trim() || "Customer Care purposes";
+    const activeCondition =
+      info.optInForm?.conditionText?.trim() || "Consent is not a condition of employment.";
+    const customBullets =
+      info.optInForm?.bullets && info.optInForm.bullets.length > 0
+        ? info.optInForm.bullets
+        : null;
+
     if (tpl.id === "temp2") {
       blocks.push({
         type: "title",
@@ -274,9 +282,9 @@ export function getStructuredDocumentData(
       blocks.push({ type: "heading", text: "SMS Consent" });
       blocks.push({
         type: "paragraph",
-        text: `By providing your mobile phone number and checking the consent option below, you agree to receive SMS/text messages from ${brand} at the number you provide. Messages may relate to the following customer-care and employment-related activities:`,
+        text: `By providing your mobile phone number and checking the consent option below, you agree to receive SMS/text messages from ${brand} at the number you provide for ${activePurpose}. Messages may include:`,
       });
-      [
+      (customBullets || [
         "Customer support communications",
         "Job application status and application-related updates",
         "Interview scheduling and interview reminders",
@@ -284,10 +292,10 @@ export function getStructuredDocumentData(
         "Employment onboarding and documentation assistance",
         "Account notifications",
         "Follow-up communications related to your inquiry or application",
-      ].forEach((b) => blocks.push({ type: "bullet", text: b }));
+      ]).forEach((b) => blocks.push({ type: "bullet", text: b }));
       blocks.push({
         type: "paragraph",
-        text: "Message frequency may vary. Message and data rates may apply. Consent to receive SMS messages is not a condition of employment.",
+        text: `Message frequency may vary. Message and data rates may apply. ${activeCondition}`,
       });
 
       blocks.push({ type: "heading", text: "SMS Program Disclosures" });
@@ -345,9 +353,9 @@ export function getStructuredDocumentData(
 
     blocks.push({
       type: "paragraph",
-      text: `By providing your phone number and signing this form, you expressly consent to receive SMS/text messages from ${brand} for Customer Care purposes. You may receive:`,
+      text: `By providing your phone number and signing this form, you expressly consent to receive SMS/text messages from ${brand} for ${activePurpose}. You may receive:`,
     });
-    [
+    (customBullets || [
       "Customer support communications",
       "Application updates",
       "Interview scheduling",
@@ -355,7 +363,7 @@ export function getStructuredDocumentData(
       "Employment onboarding assistance",
       "Account notifications",
       "Follow-up communications",
-    ].forEach((b) => blocks.push({ type: "bullet", text: b }));
+    ]).forEach((b) => blocks.push({ type: "bullet", text: b }));
 
     blocks.push({ type: "heading", text: "SMS Disclosure" });
     [
@@ -363,7 +371,7 @@ export function getStructuredDocumentData(
       "Message frequency may vary.",
       "Reply HELP for assistance.",
       "Reply STOP at any time to opt out.",
-      "Consent is not a condition of employment.",
+      activeCondition,
       "We do not share mobile numbers with third parties for marketing.",
     ].forEach((b) => blocks.push({ type: "bullet", text: b }));
 

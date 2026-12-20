@@ -1,4 +1,16 @@
 import { createWorker } from "tesseract.js";
+import type { BusinessUseCase } from "../types/document";
+
+export interface ExtractedSampleMessage {
+  title: string;
+  message: string;
+}
+
+export interface ExtractedOptInForm {
+  purposePhrase: string;
+  bullets: string[];
+  conditionText: string;
+}
 
 export interface ExtractedCompanyInfo {
   legalCompany?: string;
@@ -7,12 +19,22 @@ export interface ExtractedCompanyInfo {
   businessAddress?: string;
   phoneNumber?: string;
   email?: string;
+  businessIndustry?: string;
+  selectedUseCases?: BusinessUseCase[];
+  useCaseDescription?: string;
+  optInWorkflow?: string;
+  optInForm?: ExtractedOptInForm;
+  sampleMessages?: ExtractedSampleMessage[];
 }
+
+export type AiProvider = "gemini" | "groq" | "openrouter" | "nvidia";
 
 export interface ExtractionResult {
   data: ExtractedCompanyInfo;
-  source: "gemini" | "ocr";
+  source: "gemini" | "groq" | "openrouter" | "nvidia" | "ocr";
   filledCount: number;
+  keyUsed?: number;
+  totalKeys?: number;
   note?: string;
 }
 
@@ -341,6 +363,7 @@ async function extractWithOfflineOcr(
  */
 export async function extractCompanyInfoFromImage(
   file: Blob,
+  provider: AiProvider = "gemini",
   geminiApiKey?: string
 ): Promise<ExtractionResult> {
   const dataUrl = await fileToDataUrl(file);
@@ -353,25 +376,46 @@ export async function extractCompanyInfoFromImage(
       body: JSON.stringify({
         imageBase64: dataUrl,
         mimeType,
+        provider,
         apiKey: geminiApiKey || undefined,
       }),
     });
 
     if (res.ok) {
       const json = await res.json();
-      if (json.source === "gemini" && json.data) {
-        const filledCount = Object.values(
-          json.data as ExtractedCompanyInfo
-        ).filter((v) => typeof v === "string" && v.trim().length > 0).length;
+      if (
+        (json.source === "gemini" ||
+          json.source === "groq" ||
+          json.source === "openrouter" ||
+          json.source === "nvidia") &&
+        json.data
+      ) {
+        const d = json.data as ExtractedCompanyInfo;
+        const stringCount = [
+          d.legalCompany,
+          d.dba,
+          d.website,
+          d.businessAddress,
+          d.phoneNumber,
+          d.email,
+          d.businessIndustry,
+          d.useCaseDescription,
+          d.optInWorkflow,
+        ].filter((v) => typeof v === "string" && v.trim().length > 0).length;
         return {
-          data: json.data,
-          source: "gemini",
-          filledCount,
+          data: d,
+          source: json.source,
+          filledCount: stringCount,
+          keyUsed: json.keyUsed,
+          totalKeys: json.totalKeys,
         };
+      }
+      if (json.geminiError) {
+        console.warn(`${provider.toUpperCase()} fallback to OCR:`, json.geminiError);
       }
     }
   } catch (err) {
-    console.warn("Gemini API unreachable, falling back to Offline OCR:", err);
+    console.warn(`${provider.toUpperCase()} API unreachable, falling back to Offline OCR:`, err);
   }
 
   // Fallback: 100% Free Offline OCR
@@ -385,4 +429,44 @@ export async function extractCompanyInfoFromImage(
     source: "ocr",
     filledCount,
   };
+}
+
+/**
+ * Generate tailored 10DLC Use Case, Opt-In Workflow, Consent Form bullets, and Sample Messages
+ * directly from typed company details (no screenshot required).
+ */
+export async function generateOptInWithAi(
+  companyInfo: {
+    legalCompany?: string;
+    dba?: string;
+    website?: string;
+    businessAddress?: string;
+    phoneNumber?: string;
+    email?: string;
+    businessIndustry?: string;
+  },
+  provider: AiProvider = "gemini"
+): Promise<{ data: ExtractedCompanyInfo; modelUsed?: string }> {
+  const res = await fetch("/api/extract-company-info", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ companyInfo, provider }),
+  });
+
+  if (!res.ok) {
+    throw new Error(`AI request failed (${res.status})`);
+  }
+
+  const json = await res.json();
+  if (
+    (json.source === "gemini" ||
+      json.source === "groq" ||
+      json.source === "openrouter" ||
+      json.source === "nvidia") &&
+    json.data
+  ) {
+    return { data: json.data as ExtractedCompanyInfo, modelUsed: json.modelUsed };
+  }
+
+  throw new Error(json.geminiError || "Could not generate Opt-In with AI right now.");
 }

@@ -4,9 +4,12 @@ import React, { useState } from "react";
 import { CompanyInfo, INITIAL_COMPANY_DATA, ActiveDocType } from "../types/document";
 import { DocumentForm } from "../components/DocumentForm";
 import { DocumentViewer } from "../components/DocumentViewer";
+import { AiAssistantPanel } from "../components/AiAssistantPanel";
+import { LiquidGlassPanel } from "../components/ui/liquid-glass-panel";
 import { 
   Sparkles, 
-  Download 
+  Download,
+  Building2
 } from "lucide-react";
 import { downloadAllPdfsZip } from "../utils/pdfGenerator";
 
@@ -29,9 +32,17 @@ export default function Home() {
   };
 
   return (
-    <main className="h-screen w-screen overflow-hidden flex flex-col bg-slate-100">
+    <main className="relative h-screen w-screen overflow-hidden flex flex-col bg-gradient-to-br from-sky-100/70 via-slate-100 to-amber-50/70">
+      {/* Subtle Ambient Aura behind Liquid Glass Sidebars */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden -z-0">
+        <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-indigo-300/35 blur-3xl" />
+        <div className="absolute bottom-[-80px] left-1/4 w-96 h-96 rounded-full bg-sky-200/40 blur-3xl" />
+        <div className="absolute top-1/4 -right-24 w-96 h-96 rounded-full bg-amber-200/45 blur-3xl" />
+        <div className="absolute -bottom-24 right-1/4 w-80 h-80 rounded-full bg-purple-200/35 blur-3xl" />
+      </div>
+
       {/* Top Fixed Header */}
-      <header className="h-14 flex-shrink-0 z-30 bg-white border-b border-slate-200 shadow-xs">
+      <header className="relative h-14 flex-shrink-0 z-30 bg-white/75 backdrop-blur-md border-b border-white/70 shadow-xs">
         <div className="h-full max-w-[1700px] mx-auto px-4 sm:px-6 flex items-center justify-between">
           <div className="flex items-center gap-3.5">
             <img
@@ -65,10 +76,17 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Main Dual-Pane Independent Scroll View */}
-      <div className="flex-1 h-[calc(100vh-3.5rem)] max-w-[1700px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 overflow-hidden">
-        {/* Left Column: Form Editor (Independent Scroll) */}
-        <div className="lg:col-span-4 xl:col-span-4 h-full overflow-y-auto pr-1 pb-12 space-y-4 custom-scrollbar">
+      {/* Main 3-Pane Liquid Glass Layout: Left (Form) | Middle (Docs) | Right (AI Assistant) */}
+      <div className="relative z-10 flex-1 h-[calc(100vh-3.5rem)] max-w-[1920px] w-full mx-auto p-3 flex flex-col lg:flex-row gap-3 overflow-hidden">
+        {/* Left Liquid Glass Sidebar: Company & Contact Details */}
+        <LiquidGlassPanel
+          side="left"
+          title="Company Details"
+          subtitle="Form & document fields"
+          icon={<Building2 className="w-4 h-4 text-indigo-700" />}
+          accentClass="bg-indigo-100/90 text-indigo-700"
+          expandedWidthClass="lg:w-[325px] xl:w-[355px]"
+        >
           <DocumentForm
             formData={formData}
             onChange={setFormData}
@@ -77,22 +95,21 @@ export default function Home() {
           />
 
           {/* Quick Guidance Card */}
-          <div className="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-4 text-xs text-indigo-900 space-y-2">
-            <div className="font-bold flex items-center gap-1.5 text-indigo-950">
-              <Sparkles className="w-4 h-4 text-indigo-600" />
+          <div className="bg-white/60 backdrop-blur-xs border border-white/80 rounded-2xl p-3.5 text-xs text-indigo-950 space-y-1.5 shadow-2xs">
+            <div className="font-bold flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
               How it works:
             </div>
-            <ol className="list-decimal pl-4 space-y-1 text-indigo-800 leading-relaxed text-[11.5px]">
-              <li>Edit company info, custom fields, or sample messages on the left.</li>
-              <li>Click <strong>&quot;Google Doc&quot;</strong> in the top-right toolbar to create a live shareable Google Doc link!</li>
-              <li>Generated Google Doc link automatically populates into the SMS Consent Form.</li>
-              <li>Download individual PDFs or click <strong>Download All 3</strong> for a ZIP bundle.</li>
+            <ol className="list-decimal pl-4 space-y-1 text-slate-700 leading-relaxed text-[11px]">
+              <li>Edit company details on the <strong>left</strong> or paste a screenshot on the <strong>right</strong>.</li>
+              <li>Preview &amp; edit all 3 live compliance docs in the <strong>middle</strong>.</li>
+              <li>Click <strong>Google Docs</strong> for a shareable link, or download PDF/DOCX/ZIP.</li>
             </ol>
           </div>
-        </div>
+        </LiquidGlassPanel>
 
-        {/* Right Column: Live Document Preview (Independent Scroll) */}
-        <div className="lg:col-span-8 xl:col-span-8 h-full flex flex-col overflow-hidden">
+        {/* Middle Column: Live Document Preview */}
+        <div className="flex-1 min-w-0 h-full flex flex-col overflow-hidden">
           <DocumentViewer
             formData={formData}
             setFormData={setFormData}
@@ -101,6 +118,21 @@ export default function Home() {
             highlightFields={highlightFields}
           />
         </div>
+
+        {/* Right Liquid Glass Sidebar: AI Assistant */}
+        <LiquidGlassPanel
+          side="right"
+          title="AI Assistant"
+          subtitle="Scan, Use-case & Opt-In"
+          icon={<Sparkles className="w-4 h-4 text-black" />}
+          accentClass="bg-[#F8CE46] text-black"
+          expandedWidthClass="lg:w-[315px] xl:w-[345px]"
+        >
+          <AiAssistantPanel
+            formData={formData}
+            setFormData={setFormData}
+          />
+        </LiquidGlassPanel>
       </div>
     </main>
   );

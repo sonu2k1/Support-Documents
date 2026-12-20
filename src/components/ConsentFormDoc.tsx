@@ -11,6 +11,35 @@ export const ConsentFormDoc: React.FC<DocProps> = ({ info, highlight }) => {
   const privacyUrl = info.privacyPolicyUrl || `${info.website}/privacy-policy`;
   const termsUrl = info.termsUrl || `${info.website}/terms-and-conditions`;
   const tpl = getConsentTemplateConfig(info.consentTemplate);
+  const defaultBulletsTemp1 = [
+    "Customer support communications",
+    "Application updates",
+    "Interview scheduling",
+    "Appointment reminders",
+    "Employment onboarding assistance",
+    "Account notifications",
+    "Follow-up communications",
+  ];
+  const defaultBulletsTemp2 = [
+    "Customer support communications",
+    "Job application status and application-related updates",
+    "Interview scheduling and interview reminders",
+    "Appointment reminders",
+    "Employment onboarding and documentation assistance",
+    "Account notifications",
+    "Follow-up communications related to your inquiry or application",
+  ];
+  const activePurpose = info.optInForm?.purposePhrase?.trim() || "Customer Care purposes";
+  const activeCondition =
+    info.optInForm?.conditionText?.trim() || "Consent is not a condition of employment.";
+  const activeBulletsTemp1 =
+    info.optInForm?.bullets && info.optInForm.bullets.length > 0
+      ? info.optInForm.bullets
+      : defaultBulletsTemp1;
+  const activeBulletsTemp2 =
+    info.optInForm?.bullets && info.optInForm.bullets.length > 0
+      ? info.optInForm.bullets
+      : defaultBulletsTemp2;
 
   const mark = (val: string, fallback: string = "") => {
     const text = val || fallback;
@@ -70,19 +99,15 @@ export const ConsentFormDoc: React.FC<DocProps> = ({ info, highlight }) => {
             SMS Consent
           </h3>
           <p className="text-slate-800 mb-2">
-            By providing your mobile phone number and checking the consent option below, you agree to receive SMS/text messages from {mark(brand)} at the number you provide. Messages may relate to the following customer-care and employment-related activities:
+            By providing your mobile phone number and checking the consent option below, you agree to receive SMS/text messages from {mark(brand)} at the number you provide for {activePurpose}. Messages may include:
           </p>
           <ul className="list-disc pl-5 space-y-0.5 text-slate-800 mb-2.5">
-            <li>Customer support communications</li>
-            <li>Job application status and application-related updates</li>
-            <li>Interview scheduling and interview reminders</li>
-            <li>Appointment reminders</li>
-            <li>Employment onboarding and documentation assistance</li>
-            <li>Account notifications</li>
-            <li>Follow-up communications related to your inquiry or application</li>
+            {activeBulletsTemp2.map((b, idx) => (
+              <li key={idx}>{b}</li>
+            ))}
           </ul>
           <p className="text-slate-800 mb-4">
-            Message frequency may vary. Message and data rates may apply. Consent to receive SMS messages is not a condition of employment.
+            Message frequency may vary. Message and data rates may apply. {activeCondition}
           </p>
 
           {/* SMS Program Disclosures */}
@@ -204,18 +229,14 @@ export const ConsentFormDoc: React.FC<DocProps> = ({ info, highlight }) => {
 
         {/* Intro */}
         <p className="text-black mb-4 leading-normal">
-          By providing your phone number and signing this form, you expressly consent to receive SMS/text messages from {mark(brand)} for Customer Care purposes. You may receive:
+          By providing your phone number and signing this form, you expressly consent to receive SMS/text messages from {mark(brand)} for {activePurpose}. You may receive:
         </p>
 
         {/* Bullets */}
         <ul className="list-disc pl-6 space-y-1.5 text-black mb-8">
-          <li>Customer support communications</li>
-          <li>Application updates</li>
-          <li>Interview scheduling</li>
-          <li>Appointment reminders</li>
-          <li>Employment onboarding assistance</li>
-          <li>Account notifications</li>
-          <li>Follow-up communications</li>
+          {activeBulletsTemp1.map((b, idx) => (
+            <li key={idx}>{b}</li>
+          ))}
         </ul>
 
         {/* SMS Disclosure in matching #4F81BD */}
@@ -227,7 +248,7 @@ export const ConsentFormDoc: React.FC<DocProps> = ({ info, highlight }) => {
           <li>Message frequency may vary.</li>
           <li>Reply HELP for assistance.</li>
           <li>Reply STOP at any time to opt out.</li>
-          <li>Consent is not a condition of employment.</li>
+          <li>{activeCondition}</li>
           <li>We do not share mobile numbers with third parties for marketing.</li>
         </ul>
 
