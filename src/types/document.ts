@@ -88,18 +88,18 @@ export function getDefaultSampleMessagesList(brand: string, website: string, pho
   return [
     {
       id: "sample-1",
-      title: "Account notification",
-      message: `Congratulations on completing your onboarding documents! Meet with one of our Employment Specialists to discuss current job opportunities that match your skills. Visit our office Monday–Friday from 8:00 AM–5:00 PM (best times: 8:00–11:00 AM or 12:30–4:30 PM). For more information visit : ${w}`,
+      title: "Account Notification",
+      message: `Hi [Customer Name], discover the services offered by ${b}! Visit ${w} to learn more about our services and updates. Reply STOP to opt out.`,
     },
     {
       id: "sample-2",
       title: "Customer Care",
-      message: `${b}: Hi, this is Alyssa. We've updated your availability through Friday as requested. Your recruiter will contact you when a matching opportunity becomes available. For assistance call ${p} or visit ${w}.`,
+      message: `Hi [Customer Name], thank you for contacting ${b}. We're happy to assist with your service inquiries and appointment scheduling. Visit ${w} or call ${p} for assistance. Reply STOP to opt out.`,
     },
     {
       id: "sample-3",
       title: "Marketing",
-      message: `${b}: Your application status has been updated. We have an immediate 2nd shift opening in Irwin starting at $20/hour that matches your profile. Please reply if you're interested or call our office for more information. For more information visit : ${w}.`,
+      message: `Hi [Customer Name], this is ${b}. This is a reminder of your upcoming appointment. For more information, visit ${w} or call ${p}. Reply STOP to opt out.`,
     },
   ];
 }
