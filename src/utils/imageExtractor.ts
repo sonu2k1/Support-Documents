@@ -432,6 +432,26 @@ export async function extractCompanyInfoFromImage(
 }
 
 /**
+ * 100% Free Offline OCR extractor (no API keys or tokens required).
+ * Ideal backup when AI API quotas are exhausted.
+ */
+export async function extractCompanyInfoOffline(
+  file: Blob
+): Promise<ExtractionResult> {
+  const dataUrl = await fileToDataUrl(file);
+  const ocrData = await extractWithOfflineOcr(dataUrl);
+  const filledCount = Object.values(ocrData).filter(
+    (v) => typeof v === "string" && v.trim().length > 0
+  ).length;
+
+  return {
+    data: ocrData,
+    source: "ocr",
+    filledCount,
+  };
+}
+
+/**
  * Generate tailored 10DLC Use Case, Opt-In Workflow, Consent Form bullets, and Sample Messages
  * directly from typed company details (no screenshot required).
  */
