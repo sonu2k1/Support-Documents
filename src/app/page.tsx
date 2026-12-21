@@ -216,7 +216,7 @@ export default function Home() {
                   id="org-alert-title"
                   className="text-2xl font-extrabold text-slate-900 leading-tight pt-1"
                 >
-                  First double check with &ldquo;Aditi Mam&rdquo;
+                  First double check with &ldquo;Aditi K Mam&rdquo;
                 </h2>
                 <p className="text-sm text-slate-600 pt-1 break-all">
                   Website found:{" "}
