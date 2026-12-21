@@ -530,7 +530,7 @@ function NavigationGlass({
   } as CSSProperties;
   return (
     <div ref={root} className={`gn-scope ${className}`} data-gn-theme={theme} data-motion={motion ? "on" : "off"} style={materialStyle}>
-      <style>{navigationStyles}</style>
+      <style dangerouslySetInnerHTML={{ __html: navigationStyles }} />
       {children}
     </div>
   );

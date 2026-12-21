@@ -58,6 +58,40 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
   const [showDownloadMenu, setShowDownloadMenu] = useState<boolean>(false);
   const downloadMenuRef = useRef<HTMLDivElement>(null);
 
+  // Sliding yellow pill indicator for document tabs
+  const tabsContainerRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<Record<ActiveDocType, HTMLButtonElement | null>>({
+    privacy: null,
+    terms: null,
+    consent: null,
+  });
+  const [tabIndicator, setTabIndicator] = useState<{ left: number; width: number; ready: boolean }>({
+    left: 0,
+    width: 0,
+    ready: false,
+  });
+
+  useEffect(() => {
+    const updateIndicator = () => {
+      const container = tabsContainerRef.current;
+      const activeBtn = tabRefs.current[activeDoc];
+      if (!container || !activeBtn) return;
+      const left = activeBtn.offsetLeft;
+      const width = activeBtn.offsetWidth;
+      setTabIndicator({ left, width, ready: true });
+    };
+
+    updateIndicator();
+    const container = tabsContainerRef.current;
+    if (!container || typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", updateIndicator);
+      return () => window.removeEventListener("resize", updateIndicator);
+    }
+    const observer = new ResizeObserver(updateIndicator);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [activeDoc]);
+
   useEffect(() => {
     const handleOutsideClick = (e: MouseEvent) => {
       if (
@@ -120,7 +154,12 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
     setIsEditingManually(false);
   };
 
+  const [slideDir, setSlideDir] = useState<"right" | "left">("right");
+
   const handleSwitchDoc = (doc: ActiveDocType) => {
+    if (doc === activeDoc) return;
+    const order: ActiveDocType[] = ["privacy", "terms", "consent"];
+    setSlideDir(order.indexOf(doc) > order.indexOf(activeDoc) ? "right" : "left");
     saveCurrentManualEdits();
     setIsEditingManually(false);
     setShowTemplateMenu(false);
@@ -249,12 +288,29 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
       {/* Top Bar with Document Tabs */}
       <div className="flex-shrink-0 bg-white border-b border-slate-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
         {/* Document Selection Tabs */}
-        <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-xl">
+        <div
+          ref={tabsContainerRef}
+          className="relative flex items-center gap-1 p-1 bg-slate-100 rounded-xl"
+        >
+          {/* Sliding Yellow Active Pill */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-lg bg-[#F8CE46] shadow-sm transition-all duration-300 ease-[cubic-bezier(0.34,1.35,0.64,1)]"
+            style={{
+              width: `${tabIndicator.width}px`,
+              transform: `translateX(${tabIndicator.left}px)`,
+              opacity: tabIndicator.ready ? 1 : 0,
+            }}
+          />
+
           <button
+            ref={(el) => {
+              tabRefs.current.privacy = el;
+            }}
             onClick={() => handleSwitchDoc("privacy")}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition ${
+            className={`relative z-10 px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors duration-200 ${
               activeDoc === "privacy"
-                ? "bg-white text-indigo-600 shadow-sm"
+                ? "text-slate-950"
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
@@ -262,10 +318,13 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
             1. Privacy Policy
           </button>
           <button
+            ref={(el) => {
+              tabRefs.current.terms = el;
+            }}
             onClick={() => handleSwitchDoc("terms")}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition ${
+            className={`relative z-10 px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors duration-200 ${
               activeDoc === "terms"
-                ? "bg-white text-indigo-600 shadow-sm"
+                ? "text-slate-950"
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
@@ -273,10 +332,13 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
             2. SMS Terms & Conditions
           </button>
           <button
+            ref={(el) => {
+              tabRefs.current.consent = el;
+            }}
             onClick={() => handleSwitchDoc("consent")}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition ${
+            className={`relative z-10 px-3 py-1.5 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors duration-200 ${
               activeDoc === "consent"
-                ? "bg-white text-indigo-600 shadow-sm"
+                ? "text-slate-950"
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
@@ -287,22 +349,44 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
 
         {/* Action Buttons */}
         <div className="flex items-center flex-wrap gap-2">
-          {/* Zoom controls */}
-          <div className="hidden sm:flex items-center gap-1 bg-slate-100 rounded-lg p-1 text-xs text-slate-600 mr-1">
+          {/* Zoom slider controls */}
+          <div className="hidden sm:flex items-center gap-1.5 bg-slate-100 rounded-xl px-2 py-1 text-xs text-slate-600 mr-1">
             <button
+              type="button"
               onClick={() => setZoom((z) => Math.max(70, z - 10))}
-              className="p-1 hover:bg-white rounded transition"
+              className="p-1 hover:bg-white rounded-md transition"
               title="Zoom out"
             >
               <ZoomOut className="w-3.5 h-3.5" />
             </button>
-            <span className="w-10 text-center font-mono text-[11px]">{zoom}%</span>
+            <input
+              type="range"
+              min={70}
+              max={200}
+              step={1}
+              value={zoom}
+              onChange={(e) => setZoom(Number(e.target.value))}
+              aria-label="Document zoom level"
+              className="zoom-slider w-20"
+              style={{
+                background: `linear-gradient(to right, #F8CE46 0%, #F8CE46 ${((zoom - 70) / 130) * 100}%, #cbd5e1 ${((zoom - 70) / 130) * 100}%, #cbd5e1 100%)`,
+              }}
+            />
             <button
-              onClick={() => setZoom((z) => Math.min(130, z + 10))}
-              className="p-1 hover:bg-white rounded transition"
+              type="button"
+              onClick={() => setZoom((z) => Math.min(200, z + 10))}
+              className="p-1 hover:bg-white rounded-md transition"
               title="Zoom in"
             >
               <ZoomIn className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setZoom(100)}
+              title="Click to reset zoom to 100%"
+              className="w-10 text-center font-mono text-[11px] font-semibold text-slate-700 hover:bg-white rounded-md py-0.5 transition"
+            >
+              {zoom}%
             </button>
           </div>
 
@@ -323,22 +407,11 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
             onClick={handleCreateGoogleDoc}
           />
 
-          {/* Print button */}
-          <GradientActionButton
-            label="Print"
-            title="Print Current Document"
-            icon={<Printer className="w-4 h-4 text-slate-600" />}
-            gradientFrom="#a955ff"
-            gradientTo="#6366f1"
-            hoverWidthClass="hover:w-[88px]"
-            onClick={handlePrint}
-          />
-
-          {/* Combined Download Dropdown (PDF & DOCX) */}
+          {/* Combined Download & Print Dropdown */}
           <div ref={downloadMenuRef} className="relative">
             <GradientActionButton
               label="Download"
-              title="Download as PDF or DOCX"
+              title="Download PDF, DOCX, or Print"
               icon={<Download className="w-4 h-4 text-black" />}
               gradientFrom="#F8CE46"
               gradientTo="#f59e0b"
@@ -375,6 +448,20 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
                     <span>Download Word (.docx)</span>
                   </button>
                 )}
+
+                <div className="my-1 border-t border-slate-100" />
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    handlePrint();
+                    setShowDownloadMenu(false);
+                  }}
+                  className="w-full text-left px-3 py-2 rounded-xl hover:bg-purple-50 text-slate-800 text-xs font-semibold flex items-center gap-2 transition"
+                >
+                  <Printer className="w-3.5 h-3.5 text-purple-600 flex-shrink-0" />
+                  <span>Print Document</span>
+                </button>
               </div>
             )}
           </div>
@@ -395,7 +482,7 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
       </div>
 
       {/* Document Content Viewport */}
-      <div className="relative flex-1 overflow-y-auto p-4 sm:p-6 flex flex-col items-center custom-scrollbar">
+      <div className="relative flex-1 overflow-auto p-4 sm:p-6 flex flex-col items-center custom-scrollbar">
         {/* Top-Right Floating Edit Manually Controls */}
         <div className="sticky top-0 z-20 w-full flex justify-end items-center gap-2 mb-3 pointer-events-none">
           <div className="pointer-events-auto flex items-center gap-2">
@@ -512,6 +599,8 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
             contentEditable={isEditingManually}
             suppressContentEditableWarning={true}
             className={`transition-all rounded-sm ${
+              slideDir === "right" ? "doc-switch-right" : "doc-switch-left"
+            } ${
               isEditingManually
                 ? "ring-2 ring-purple-500/70 ring-offset-4 ring-offset-slate-200/70 outline-none cursor-text"
                 : ""

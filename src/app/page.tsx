@@ -8,8 +8,7 @@ import { AiAssistantPanel } from "../components/AiAssistantPanel";
 import { LiquidGlassPanel } from "../components/ui/liquid-glass-panel";
 import { 
   Sparkles, 
-  Download,
-  Building2
+  Download
 } from "lucide-react";
 import { downloadAllPdfsZip } from "../utils/pdfGenerator";
 
@@ -43,7 +42,7 @@ export default function Home() {
 
       {/* Top Fixed Header */}
       <header className="relative h-14 flex-shrink-0 z-30 bg-white/75 backdrop-blur-md border-b border-white/70 shadow-xs">
-        <div className="h-full max-w-[1700px] mx-auto px-4 sm:px-6 flex items-center justify-between">
+        <div className="h-full w-full max-w-[2600px] mx-auto px-4 sm:px-6 2xl:px-8 flex items-center justify-between">
           <div className="flex items-center gap-3.5">
             <img
               src="/emitrr-logo.png"
@@ -77,15 +76,21 @@ export default function Home() {
       </header>
 
       {/* Main 3-Pane Liquid Glass Layout: Left (Form) | Middle (Docs) | Right (AI Assistant) */}
-      <div className="relative z-10 flex-1 h-[calc(100vh-3.5rem)] max-w-[1920px] w-full mx-auto p-3 flex flex-col lg:flex-row gap-3 overflow-hidden">
+      <div className="relative z-10 flex-1 h-[calc(100vh-3.5rem)] max-w-[2600px] w-full mx-auto p-3 2xl:p-4 flex flex-col lg:flex-row gap-3 2xl:gap-4 overflow-hidden">
         {/* Left Liquid Glass Sidebar: Company & Contact Details */}
         <LiquidGlassPanel
           side="left"
           title="Company Details"
           subtitle="Form & document fields"
-          icon={<Building2 className="w-4 h-4 text-indigo-700" />}
-          accentClass="bg-indigo-100/90 text-indigo-700"
-          expandedWidthClass="lg:w-[325px] xl:w-[355px]"
+          icon={
+            <img
+              src="/company-details-logo.png"
+              alt="Company Details"
+              className="w-6 h-6 object-contain"
+            />
+          }
+          accentClass="bg-white/90 border border-slate-200/80"
+          expandedWidthClass="lg:w-[325px] xl:w-[355px] 2xl:w-[400px] min-[2200px]:w-[450px]"
         >
           <DocumentForm
             formData={formData}
@@ -124,9 +129,15 @@ export default function Home() {
           side="right"
           title="AI Assistant"
           subtitle="Scan, Use-case & Opt-In"
-          icon={<Sparkles className="w-4 h-4 text-black" />}
-          accentClass="bg-[#F8CE46] text-black"
-          expandedWidthClass="lg:w-[315px] xl:w-[345px]"
+          icon={
+            <img
+              src="/ai-logos/ai-assistant.png"
+              alt="AI Assistant"
+              className="w-6 h-6 object-contain"
+            />
+          }
+          accentClass="bg-white/90 border border-slate-200/80"
+          expandedWidthClass="lg:w-[315px] xl:w-[345px] 2xl:w-[390px] min-[2200px]:w-[440px]"
         >
           <AiAssistantPanel
             formData={formData}

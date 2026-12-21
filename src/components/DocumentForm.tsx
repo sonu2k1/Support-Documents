@@ -249,7 +249,11 @@ export const DocumentForm: React.FC<DocumentFormProps> = ({
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
           <div>
             <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-              <Building2 className="w-5 h-5 text-indigo-600" />
+              <img
+                src="/company-details-logo.png"
+                alt="Company Details"
+                className="w-6 h-6 object-contain flex-shrink-0"
+              />
               Company & Contact Details
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">

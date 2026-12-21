@@ -735,7 +735,40 @@ export async function POST(req: NextRequest) {
         });
       }
 
-      const models = imageBase64 ? GROQ_VISION_MODELS : GROQ_TEXT_MODELS;
+      const isVision = Boolean(imageBase64);
+      const preferredModels = isVision ? GROQ_VISION_MODELS : GROQ_TEXT_MODELS;
+
+      // Dynamically discover live models on this Groq account (so renamed/retired models never break!)
+      let discoveredModels: string[] = [];
+      try {
+        const listRes = await fetch("https://api.groq.com/openai/v1/models", {
+          headers: { Authorization: `Bearer ${groqKey}` },
+        });
+        if (listRes.ok) {
+          const listJson = await listRes.json();
+          const ids: string[] = (listJson?.data || [])
+            .map((m: { id?: string }) => m.id || "")
+            .filter(Boolean);
+
+          const nonChatRe = /(whisper|tts|playai|guard|embed|audio|distil-whisper|orpheus|moderation)/i;
+          const chatIds = ids.filter((id) => !nonChatRe.test(id));
+
+          if (isVision) {
+            const visionIds = chatIds.filter((id) =>
+              /(vision|scout|maverick|llama-4|qwen.*vl|gemma)/i.test(id)
+            );
+            discoveredModels = [...visionIds, ...chatIds.filter((id) => !visionIds.includes(id))];
+          } else {
+            const priorityRe = /(gpt-oss|llama-4|llama-3|qwen|kimi|gemma|mistral|deepseek)/i;
+            const preferred = chatIds.filter((id) => priorityRe.test(id));
+            discoveredModels = [...preferred, ...chatIds.filter((id) => !preferred.includes(id))];
+          }
+        }
+      } catch {
+        // Fallback to static list if /models lookup fails
+      }
+
+      const models = Array.from(new Set([...preferredModels, ...discoveredModels]));
       const userContent = imageBase64
         ? [
             { type: "text", text: IMAGE_EXTRACTION_PROMPT },

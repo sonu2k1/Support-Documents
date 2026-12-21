@@ -113,7 +113,7 @@ export const LiquidGlassPanel: React.FC<LiquidGlassPanelProps> = ({
         expanded ? expandedWidthClass : "lg:w-[62px]"
       }`}
     >
-      <style>{glassPanelStyles}</style>
+      <style dangerouslySetInnerHTML={{ __html: glassPanelStyles }} />
 
       {!expanded ? (
         <aside
