@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react";
 import { CompanyInfo, SampleMessageItem, CustomField, getDefaultSampleMessagesList } from "../types/document";
-import { extractCompanyInfoOffline } from "../utils/imageExtractor";
+import { extractCompanyInfoOffline, isOrgDomain } from "../utils/imageExtractor";
 import { 
   Building2, 
   Globe, 
@@ -30,6 +30,7 @@ interface DocumentFormProps {
   onChange: (data: CompanyInfo) => void;
   highlightFields: boolean;
   setHighlightFields: (v: boolean) => void;
+  onOrgDomainDetected?: (website: string) => void;
 }
 
 export const DocumentForm: React.FC<DocumentFormProps> = ({
@@ -37,6 +38,7 @@ export const DocumentForm: React.FC<DocumentFormProps> = ({
   onChange,
   highlightFields,
   setHighlightFields,
+  onOrgDomainDetected,
 }) => {
   // Collapsed by default as requested: user clicks button to edit
   const [showSampleMessages, setShowSampleMessages] = useState<boolean>(false);
@@ -106,6 +108,10 @@ export const DocumentForm: React.FC<DocumentFormProps> = ({
         type: "success",
         text: `Auto-filled ${result.filledCount} field${result.filledCount > 1 ? "s" : ""} (Offline OCR — No API used).`,
       });
+
+      if (d.website && isOrgDomain(d.website)) {
+        onOrgDomainDetected?.(d.website.trim());
+      }
     } catch (err: any) {
       setOcrStatus({
         type: "error",
