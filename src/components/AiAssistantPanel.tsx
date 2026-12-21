@@ -11,6 +11,7 @@ import {
   extractCompanyInfoFromImage,
   generateOptInWithAi,
   fileToDataUrl,
+  isOrgDomain,
   type AiProvider,
 } from "../utils/imageExtractor";
 import {
@@ -69,11 +70,13 @@ const AI_PROVIDERS: Array<{
 interface AiAssistantPanelProps {
   formData: CompanyInfo;
   setFormData: (data: CompanyInfo) => void;
+  onOrgDomainDetected?: (website: string) => void;
 }
 
 export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
   formData,
   setFormData,
+  onOrgDomainDetected,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isExtracting, setIsExtracting] = useState<boolean>(false);
@@ -274,6 +277,10 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
           termsUrl: nextTermsUrl,
           sampleMessages: updatedSamples,
         });
+
+        if (data.website && isOrgDomain(data.website)) {
+          onOrgDomainDetected?.(data.website.trim());
+        }
 
         setExtractStatus({
           type: "success",

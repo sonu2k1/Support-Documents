@@ -432,6 +432,28 @@ export async function extractCompanyInfoFromImage(
 }
 
 /**
+ * Checks whether a website URL's domain ends with ".org"
+ * (handles full URLs, paths, query strings, and bare domains).
+ */
+export function isOrgDomain(url?: string): boolean {
+  if (!url || !url.trim()) return false;
+  const trimmed = url.trim().toLowerCase();
+  try {
+    const withProtocol = /^https?:\/\//i.test(trimmed)
+      ? trimmed
+      : `https://${trimmed}`;
+    const hostname = new URL(withProtocol).hostname.replace(/\.+$/, "");
+    return hostname.endsWith(".org");
+  } catch {
+    const stripped = trimmed
+      .replace(/^https?:\/\//i, "")
+      .split(/[/?#]/)[0]
+      .replace(/\.+$/, "");
+    return stripped.endsWith(".org");
+  }
+}
+
+/**
  * 100% Free Offline OCR extractor (no API keys or tokens required).
  * Ideal backup when AI API quotas are exhausted.
  */

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { CompanyInfo, INITIAL_COMPANY_DATA, ActiveDocType } from "../types/document";
 import { DocumentForm } from "../components/DocumentForm";
 import { DocumentViewer } from "../components/DocumentViewer";
@@ -8,7 +8,9 @@ import { AiAssistantPanel } from "../components/AiAssistantPanel";
 import { LiquidGlassPanel } from "../components/ui/liquid-glass-panel";
 import { 
   Sparkles, 
-  Download
+  Download,
+  AlertTriangle,
+  X
 } from "lucide-react";
 import { downloadAllPdfsZip } from "../utils/pdfGenerator";
 
@@ -17,6 +19,39 @@ export default function Home() {
   const [activeDoc, setActiveDoc] = useState<ActiveDocType>("terms");
   const [highlightFields, setHighlightFields] = useState<boolean>(true);
   const [isZipping, setIsZipping] = useState<boolean>(false);
+  const [orgAlert, setOrgAlert] = useState<{ website: string; id: number } | null>(null);
+  const [orgSecondsLeft, setOrgSecondsLeft] = useState<number>(5);
+  const orgTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const orgIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const dismissOrgAlert = () => {
+    if (orgTimerRef.current) clearTimeout(orgTimerRef.current);
+    if (orgIntervalRef.current) clearInterval(orgIntervalRef.current);
+    setOrgAlert(null);
+  };
+
+  const triggerOrgDomainAlert = (website: string) => {
+    if (orgTimerRef.current) clearTimeout(orgTimerRef.current);
+    if (orgIntervalRef.current) clearInterval(orgIntervalRef.current);
+    setOrgSecondsLeft(5);
+    setOrgAlert({ website, id: Date.now() });
+
+    orgIntervalRef.current = setInterval(() => {
+      setOrgSecondsLeft((prev) => (prev > 1 ? prev - 1 : 0));
+    }, 1000);
+
+    orgTimerRef.current = setTimeout(() => {
+      if (orgIntervalRef.current) clearInterval(orgIntervalRef.current);
+      setOrgAlert(null);
+    }, 5000);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (orgTimerRef.current) clearTimeout(orgTimerRef.current);
+      if (orgIntervalRef.current) clearInterval(orgIntervalRef.current);
+    };
+  }, []);
 
   const handleDownloadAll = async () => {
     try {
@@ -97,6 +132,7 @@ export default function Home() {
             onChange={setFormData}
             highlightFields={highlightFields}
             setHighlightFields={setHighlightFields}
+            onOrgDomainDetected={triggerOrgDomainAlert}
           />
 
           {/* Quick Guidance Card */}
@@ -142,9 +178,72 @@ export default function Home() {
           <AiAssistantPanel
             formData={formData}
             setFormData={setFormData}
+            onOrgDomainDetected={triggerOrgDomainAlert}
           />
         </LiquidGlassPanel>
       </div>
+
+      {/* Full-Screen 5-Second Alert when uploaded screenshot has a .org domain */}
+      {orgAlert && (
+        <div
+          key={orgAlert.id}
+          className="fixed inset-0 z-[100] bg-slate-950/65 backdrop-blur-md flex items-center justify-center p-4"
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="org-alert-title"
+        >
+          <div className="org-alert-card relative w-full max-w-md bg-white rounded-3xl shadow-2xl border-2 border-amber-400 overflow-hidden">
+            {/* Close button */}
+            <button
+              type="button"
+              onClick={dismissOrgAlert}
+              aria-label="Close alert"
+              className="absolute top-4 right-4 p-1.5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="p-7 text-center space-y-4">
+              <div className="w-16 h-16 mx-auto rounded-2xl bg-amber-100 border border-amber-300 flex items-center justify-center shadow-sm">
+                <AlertTriangle className="w-9 h-9 text-amber-600" />
+              </div>
+
+              <div className="space-y-1.5">
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-rose-100 text-rose-700">
+                  .org Domain Detected
+                </span>
+                <h2
+                  id="org-alert-title"
+                  className="text-2xl font-extrabold text-slate-900 leading-tight pt-1"
+                >
+                  First double check with &ldquo;Aditi Mam&rdquo;
+                </h2>
+                <p className="text-sm text-slate-600 pt-1 break-all">
+                  Website found:{" "}
+                  <span className="font-semibold text-slate-900 bg-amber-100 px-2 py-0.5 rounded-md">
+                    {orgAlert.website}
+                  </span>
+                </p>
+              </div>
+
+              <div className="pt-2 flex flex-col items-center gap-2">
+                <button
+                  type="button"
+                  onClick={dismissOrgAlert}
+                  className="px-6 py-2.5 rounded-xl bg-[#F8CE46] hover:bg-[#f0c22e] text-slate-950 font-bold text-sm shadow-sm transition active:scale-95"
+                >
+                  Got it ({orgSecondsLeft}s)
+                </button>
+              </div>
+            </div>
+
+            {/* 5-second shrinking countdown bar */}
+            <div className="h-1.5 w-full bg-amber-100">
+              <div className="org-alert-bar h-full bg-amber-500" />
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

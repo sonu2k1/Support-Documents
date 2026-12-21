@@ -108,6 +108,35 @@ body {
   transform: scale(1.15);
 }
 
+/* 5-second countdown bar for full-screen .org alert */
+@keyframes org-alert-countdown {
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0%;
+  }
+}
+
+.org-alert-bar {
+  animation: org-alert-countdown 5s linear forwards;
+}
+
+@keyframes org-alert-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.org-alert-card {
+  animation: org-alert-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* Custom sleek scrollbar for independent scrolling panels */
 .custom-scrollbar {
   scrollbar-width: thin;
