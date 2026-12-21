@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { CompanyInfo, SampleMessageItem, CustomField, getDefaultSampleMessagesList } from "../types/document";
+import { extractCompanyInfoOffline } from "../utils/imageExtractor";
 import { 
   Building2, 
   Globe, 
@@ -18,7 +19,10 @@ import {
   Trash2,
   SlidersHorizontal,
   Edit3,
-  Check
+  Check,
+  ImagePlus,
+  Loader2,
+  AlertCircle
 } from "lucide-react";
 
 interface DocumentFormProps {
@@ -37,6 +41,109 @@ export const DocumentForm: React.FC<DocumentFormProps> = ({
   // Collapsed by default as requested: user clicks button to edit
   const [showSampleMessages, setShowSampleMessages] = useState<boolean>(false);
   const [showCustomFields, setShowCustomFields] = useState<boolean>(true);
+
+  // Offline OCR Screenshot Auto-Fill (no API tokens needed)
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isDragging, setIsDragging] = useState<boolean>(false);
+  const [isScanningOcr, setIsScanningOcr] = useState<boolean>(false);
+  const [ocrStatus, setOcrStatus] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
+
+  const processScreenshotOffline = async (file: File) => {
+    if (!file.type.startsWith("image/")) {
+      setOcrStatus({ type: "error", text: "Please upload an image file (PNG, JPG, WebP)." });
+      return;
+    }
+
+    setIsScanningOcr(true);
+    setOcrStatus(null);
+
+    try {
+      const result = await extractCompanyInfoOffline(file);
+      const d = result.data;
+
+      if (result.filledCount === 0) {
+        setOcrStatus({
+          type: "error",
+          text: "No readable fields found. Try a clearer screenshot.",
+        });
+        return;
+      }
+
+      const nextLegal = d.legalCompany?.trim() || formData.legalCompany;
+      const nextDba = d.dba?.trim() || formData.dba;
+      const nextSite = d.website?.trim() || formData.website;
+      const nextAddress = d.businessAddress?.trim() || formData.businessAddress;
+      const nextPhone = d.phoneNumber?.trim() || formData.phoneNumber;
+      const nextEmail = d.email?.trim() || formData.email;
+      const cleanSite = nextSite.replace(/\/+$/, "");
+
+      onChange({
+        ...formData,
+        legalCompany: nextLegal,
+        dba: nextDba,
+        website: nextSite,
+        businessAddress: nextAddress,
+        phoneNumber: nextPhone,
+        email: nextEmail,
+        privacyPolicyUrl:
+          !formData.privacyPolicyUrl && cleanSite
+            ? `${cleanSite}/privacy-policy`
+            : formData.privacyPolicyUrl,
+        termsUrl:
+          !formData.termsUrl && cleanSite
+            ? `${cleanSite}/terms-and-conditions`
+            : formData.termsUrl,
+        sampleMessages:
+          formData.sampleMessages.length > 0
+            ? formData.sampleMessages
+            : getDefaultSampleMessagesList(nextDba || nextLegal, nextSite, nextPhone),
+      });
+
+      setOcrStatus({
+        type: "success",
+        text: `Auto-filled ${result.filledCount} field${result.filledCount > 1 ? "s" : ""} (Offline OCR — No API used).`,
+      });
+    } catch (err: any) {
+      setOcrStatus({
+        type: "error",
+        text: err?.message || "Failed to scan screenshot offline.",
+      });
+    } finally {
+      setIsScanningOcr(false);
+    }
+  };
+
+  const handleOcrFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) processScreenshotOffline(file);
+    e.target.value = "";
+  };
+
+  const handleOcrDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setIsDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) processScreenshotOffline(file);
+  };
+
+  const handleOcrPaste = (e: React.ClipboardEvent<HTMLDivElement>) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].type.startsWith("image/")) {
+        const file = items[i].getAsFile();
+        if (file) {
+          e.preventDefault();
+          e.stopPropagation();
+          processScreenshotOffline(file);
+          return;
+        }
+      }
+    }
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -286,6 +393,67 @@ export const DocumentForm: React.FC<DocumentFormProps> = ({
             Test Data: Staffing
           </button>
         </div>
+
+        {/* Offline Screenshot Auto-Fill Dropzone (Free fallback when AI API tokens run out) */}
+        <div
+          tabIndex={0}
+          onClick={() => !isScanningOcr && fileInputRef.current?.click()}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setIsDragging(true);
+          }}
+          onDragLeave={() => setIsDragging(false)}
+          onDrop={handleOcrDrop}
+          onPaste={handleOcrPaste}
+          className={`mt-3 rounded-xl border border-dashed px-3 py-2.5 flex items-center gap-3 cursor-pointer transition select-none focus:outline-none focus:ring-2 focus:ring-amber-400/50 ${
+            isDragging
+              ? "border-amber-500 bg-amber-50/90"
+              : "border-slate-300 bg-slate-50/70 hover:bg-slate-100/80 hover:border-amber-400"
+          } ${isScanningOcr ? "opacity-75 pointer-events-none" : ""}`}
+        >
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleOcrFileChange}
+            className="hidden"
+          />
+          <div className="w-9 h-9 rounded-lg bg-[#F8CE46] flex items-center justify-center flex-shrink-0 shadow-xs">
+            {isScanningOcr ? (
+              <Loader2 className="w-4 h-4 text-slate-900 animate-spin" />
+            ) : (
+              <ImagePlus className="w-4 h-4 text-slate-900" />
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+              <span>{isScanningOcr ? "Scanning offline..." : "Auto-Fill from Screenshot"}</span>
+              <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide rounded bg-emerald-100 text-emerald-700">
+                Free OCR
+              </span>
+            </div>
+            <div className="text-[11px] text-slate-500 truncate">
+              Upload, drag &amp; drop, or paste (Cmd+V) — No API needed
+            </div>
+          </div>
+        </div>
+
+        {ocrStatus && (
+          <div
+            className={`mt-2 px-2.5 py-1.5 rounded-lg text-[11px] font-medium flex items-start gap-1.5 ${
+              ocrStatus.type === "success"
+                ? "bg-emerald-50 text-emerald-700 border border-emerald-200/80"
+                : "bg-rose-50 text-rose-700 border border-rose-200/80"
+            }`}
+          >
+            {ocrStatus.type === "success" ? (
+              <Check className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
+            ) : (
+              <AlertCircle className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" />
+            )}
+            <span className="break-words">{ocrStatus.text}</span>
+          </div>
+        )}
       </div>
 
       {/* Main Standard Fields */}
