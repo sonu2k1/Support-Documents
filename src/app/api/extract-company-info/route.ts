@@ -60,14 +60,23 @@ Return selectedUseCases containing ONLY exact strings from the list above that g
 
 Step 3 — GENERATE 10DLC-compliant campaign & Opt-In Form details tailored to this company's brand, industry, and selectedUseCases:
 - useCaseDescription: A clear 2-3 sentence A2P 10DLC campaign use case description explaining what types of SMS messages this business sends based on selectedUseCases. Mention the brand/DBA name and explicitly state that message frequency varies, message and data rates may apply, and users can reply STOP to opt out or HELP for assistance.
-- optInWorkflow: A clear, compliant 2-3 sentence A2P 10DLC opt-in workflow / call-to-action description describing how users provide express consent (via website form checkbox, intake/authorization form, etc.) with Privacy Policy and Terms & Conditions links, plus STOP/HELP and rate disclosures.
-- optInForm: Tailored content for the SMS Consent Opt-In Authorization Form PDF:
-  - purposePhrase: Short phrase matching the brand's industry (e.g. "Staffing, Recruiting, and Candidate Care purposes" or "Patient Care and Appointment Notification purposes")
-  - bullets: Array of 5 to 7 concise, industry-specific SMS message categories
-  - conditionText: One sentence matching the industry (e.g. "Consent is not a condition of employment." for Staffing, or "Consent to receive SMS messages is not a condition of receiving medical care or services." for Healthcare)
-- sampleMessages: An array of 3 tailored SMS sample messages matching the TOP selectedUseCases for this brand.
-  IMPORTANT: If "Customer Care" is included, the "Customer Care" message MUST explicitly include BOTH the company's phone number AND website URL!
-  Each message must naturally include the brand name, website URL (when available), and end with "Reply STOP to opt out or HELP for assistance."
+- optInWorkflow: A clear, carrier-verified 2-3 sentence A2P 10DLC opt-in workflow / call-to-action description learned from approved Opt-In Authorization forms: explicitly state how users provide express consent (via website form checkbox or signed SMS Consent & Opt-In Authorization form with separate Agree / Do Not Wish to Receive checkboxes), mention Privacy Policy and Terms & Conditions links, state that "message frequency may vary depending on your interactions and preferences", "message and data rates may apply", "reply HELP for assistance or STOP at any time to opt out", "consent is not a condition of employment or receiving services" (tailored to industry), and "mobile phone numbers and SMS consent are not sold, rented, or shared with third parties or affiliates for marketing purposes."
+- optInForm: Tailored content learned from 10DLC-verified "SMS Consent & Opt-In Authorization" PDFs:
+  - purposePhrase: Short phrase matching the brand's industry and selected use-cases (e.g. "Customer Care, Account Notifications, and Marketing purposes" or "Staffing, Recruiting, and Candidate Care purposes")
+  - bullets: Array of 6 to 8 concise, specific, carrier-friendly SMS message categories covering the brand's selected use-cases (e.g. for Customer Care: "Responses to patient/customer questions and general service inquiries.", "Assistance with scheduling, rescheduling, and canceling appointments.", "Follow-ups regarding service requests."; for Account Notification: "Appointment confirmations and reminders.", "Billing and payment-related notifications.", "Registration and administrative updates."; for Marketing: "Announcements about available services or specials.", "Promotional offers on eligible services.")
+  - conditionText: One clean sentence matching the industry (e.g. "Consent is not a condition of employment or receiving services." or "Consent to receive SMS messages is not a condition of receiving care or services.")
+- sampleMessages: An array of 3 carrier-verified, natural SMS sample messages matching the TOP selectedUseCases for this brand (ordered cleanly: e.g. Account Notification, Customer Care, Marketing, or matching selectedUseCases).
+  Follow this EXACT verified, approved 10DLC style (no emojis, no spammy ALL CAPS, no fake discount percentages):
+  - Start with a polite role-appropriate greeting: "Hi [Patient Name]," for Healthcare/Dental/Chiropractic/Wellness, "Hi [Candidate Name]," for Staffing/Recruiting, or "Hi [Customer Name]," / "Hi [Client Name]," for other industries.
+  - Mention the exact brand/company name naturally in the first sentence.
+  - Write 2-3 short, professional, clear sentences specific to the brand's actual services.
+  - Always include the exact website URL ("Visit <website>...") when available.
+  - Include the exact phone number ("or call <phone>") — MANDATORY in "Customer Care", and strongly recommended in "Marketing" / other messages too.
+  - Always end cleanly with: "Reply STOP to opt out."
+  Verified approved examples for tone & structure ONLY (replace with THIS company's real info):
+  - Account Notification: "Hi [Patient Name], discover the wellness services offered by Brady Chiropractic Group PC! Visit https://bradychirogroup.com to learn about our chiropractic and wellness services. Reply STOP to opt out."
+  - Customer Care: "Hi [Patient Name], thank you for contacting Brady Chiropractic Group PC. We're happy to assist with your chiropractic service inquiries and appointment scheduling. Visit https://bradychirogroup.com or call +19702428162 for assistance. Reply STOP to opt out."
+  - Marketing: "Hi [Patient Name], this is Brady Chiropractic Group PC. This is a reminder of your upcoming appointment. For more information, visit https://bradychirogroup.com or call +19702428162. Reply STOP to opt out."
 
 Return ONLY a valid JSON object with these exact keys:
 {
@@ -87,7 +96,7 @@ Return ONLY a valid JSON object with these exact keys:
     "conditionText": ""
   },
   "sampleMessages": [
-    { "title": "Account notification", "message": "" },
+    { "title": "Account Notification", "message": "" },
     { "title": "Customer Care", "message": "" },
     { "title": "Marketing", "message": "" }
   ]
@@ -133,18 +142,23 @@ Return ONLY a valid JSON object with these exact keys:
   "businessIndustry": "Inferred industry vertical (e.g. Health Care, Staffing & Recruitment, Dental, Real Estate)",
   "selectedUseCases": ["Exact values from the allowed list above that genuinely apply to THIS brand & industry"],
   "useCaseDescription": "Clear 2-3 sentence A2P 10DLC campaign use case mentioning the brand name, selected use-cases, frequency varies, msg & data rates may apply, STOP/HELP.",
-  "optInWorkflow": "Clear 2-3 sentence opt-in workflow / CTA explaining express consent via web form checkbox or signed authorization form, Privacy Policy & Terms links, STOP/HELP & rate disclosures.",
+  "optInWorkflow": "Clear 2-3 sentence carrier-verified opt-in workflow / CTA modeled on approved SMS Consent & Opt-In Authorization forms: express consent via checkbox or signed form (with explicit Agree / Do Not Wish to Receive options), Privacy Policy & Terms links, 'message frequency may vary depending on your interactions and preferences', 'message and data rates may apply', 'reply HELP for assistance or STOP at any time to opt out', industry-appropriate non-condition of service/employment, and 'we do not sell, rent, or share mobile numbers or SMS consent with third parties or affiliates for marketing purposes.'",
   "optInForm": {
-    "purposePhrase": "Short phrase matching the brand's industry",
-    "bullets": ["5 to 7 concise, industry-specific SMS message categories"],
-    "conditionText": "One sentence matching the industry (e.g. 'Consent is not a condition of employment.' for Staffing, or 'Consent is not a condition of receiving care.' for Healthcare)"
+    "purposePhrase": "Short phrase matching the brand's industry and selected use-cases (e.g. 'Customer Care, Account Notifications, and Marketing purposes')",
+    "bullets": ["6 to 8 concise, specific, industry-tailored SMS message categories covering each selected use-case (mirroring approved 10DLC Opt-In Authorization bullets: inquiries & scheduling, confirmations & reminders, billing/admin updates, service/promotional announcements)"],
+    "conditionText": "One sentence matching the industry (e.g. 'Consent is not a condition of employment or receiving services.' or 'Consent is not a condition of receiving medical care or services.')"
   },
   "sampleMessages": [
-    { "title": "Matching selected use-case #1", "message": "Tailored message with brand, website URL, ending with Reply STOP to opt out or HELP for assistance." },
-    { "title": "Customer Care", "message": "Tailored Customer Care message with brand, BOTH phone number (${companyInfo.phoneNumber || ""}) AND website URL (${companyInfo.website || ""}), ending with Reply STOP to opt out or HELP for assistance." },
-    { "title": "Matching selected use-case #3", "message": "Tailored message with brand, website URL, ending with Reply STOP to opt out or HELP for assistance." }
+    { "title": "Matching selected use-case #1", "message": "Follow verified 10DLC style: start with 'Hi [Patient/Customer/Client/Candidate Name],' tailored to industry, mention '${companyInfo.dba || companyInfo.legalCompany || "the business"}', describe their actual service naturally, include 'Visit ${companyInfo.website || ""}', and end with 'Reply STOP to opt out.' No emojis or spammy promos." },
+    { "title": "Customer Care", "message": "Follow verified 10DLC style: start with 'Hi [Patient/Customer/Client/Candidate Name], thank you for contacting ${companyInfo.dba || companyInfo.legalCompany || "the business"}. We\\'re happy to assist with your <industry-specific> inquiries and appointment scheduling. Visit ${companyInfo.website || ""} or call ${companyInfo.phoneNumber || ""} for assistance. Reply STOP to opt out.' (BOTH phone number and website URL are MANDATORY.)" },
+    { "title": "Matching selected use-case #3", "message": "Follow verified 10DLC style: start with 'Hi [Patient/Customer/Client/Candidate Name], this is ${companyInfo.dba || companyInfo.legalCompany || "the business"}.' Write a clean, compliant reminder/update/info sentence tailored to their industry, include 'For more information, visit ${companyInfo.website || ""}${companyInfo.phoneNumber ? ` or call ${companyInfo.phoneNumber}` : ""}. Reply STOP to opt out.'" }
   ]
-}`;
+}
+
+Sample message verified reference style (match this exact clean, professional tone & length — adapt to THIS company's real industry, brand name, website, and phone):
+- Account Notification: "Hi [Patient Name], discover the wellness services offered by Brady Chiropractic Group PC! Visit https://bradychirogroup.com to learn about our chiropractic and wellness services. Reply STOP to opt out."
+- Customer Care: "Hi [Patient Name], thank you for contacting Brady Chiropractic Group PC. We're happy to assist with your chiropractic service inquiries and appointment scheduling. Visit https://bradychirogroup.com or call +19702428162 for assistance. Reply STOP to opt out."
+- Marketing: "Hi [Patient Name], this is Brady Chiropractic Group PC. This is a reminder of your upcoming appointment. For more information, visit https://bradychirogroup.com or call +19702428162. Reply STOP to opt out."`;
 }
 
 type AiProvider = "gemini" | "groq" | "openrouter" | "nvidia";
