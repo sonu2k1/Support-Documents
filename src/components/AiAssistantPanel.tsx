@@ -88,6 +88,58 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
   } | null>(null);
 
   const [isGeneratingOptIn, setIsGeneratingOptIn] = useState<boolean>(false);
+  const [isGeneratingSelected, setIsGeneratingSelected] = useState<boolean>(false);
+
+  const handleGenerateForSelectedUseCases = async () => {
+    const selected = formData.selectedUseCases || [];
+    if (selected.length === 0) return;
+
+    setIsGeneratingSelected(true);
+    setOptInAiError("");
+    try {
+      const { data } = await generateOptInWithAi(
+        {
+          legalCompany: formData.legalCompany,
+          dba: formData.dba,
+          website: formData.website,
+          businessAddress: formData.businessAddress,
+          phoneNumber: formData.phoneNumber,
+          email: formData.email,
+          businessIndustry: formData.businessIndustry,
+          selectedUseCases: selected,
+        },
+        aiProvider
+      );
+
+      const updatedSamples: SampleMessageItem[] =
+        data.sampleMessages && data.sampleMessages.length > 0
+          ? data.sampleMessages.map((m, idx) => ({
+              id: `ai-selected-sample-${idx}-${Date.now()}`,
+              title: m.title,
+              message: m.message,
+            }))
+          : formData.sampleMessages;
+
+      setFormData({
+        ...formData,
+        businessIndustry: data.businessIndustry || formData.businessIndustry,
+        selectedUseCases: selected,
+        useCaseDescription: data.useCaseDescription || formData.useCaseDescription,
+        optInWorkflow: data.optInWorkflow || formData.optInWorkflow,
+        optInForm: data.optInForm || formData.optInForm,
+        sampleMessages: updatedSamples,
+      });
+    } catch (err) {
+      setOptInAiError(
+        err instanceof Error
+          ? err.message
+          : "Failed to generate sample messages for selected use-cases."
+      );
+    } finally {
+      setIsGeneratingSelected(false);
+      refreshPoolHealth(aiProvider);
+    }
+  };
   const [optInAiError, setOptInAiError] = useState<string>("");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [aiProvider, setAiProvider] = useState<AiProvider>("gemini");
@@ -651,7 +703,7 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
             {formData.optInForm && (
               <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
                 <Check className="w-3.5 h-3.5" />
-                Synced to SMS Consent Form (Temp 1 &amp; Temp 2)
+                Synced to SMS Consent Form (Temp 1, 2 &amp; 3)
               </span>
             )}
           </div>
@@ -666,7 +718,7 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
               Business Use-cases ({(formData.selectedUseCases || []).length}/9)
             </h3>
             <p className="text-[10.5px] text-slate-500">
-              Auto-selected from brand info
+              Select use-cases &amp; generate matching samples
             </p>
           </div>
           {(formData.selectedUseCases || []).length > 0 && (
@@ -718,6 +770,29 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
             );
           })}
         </div>
+
+        {(formData.selectedUseCases || []).length > 0 && (
+          <button
+            type="button"
+            disabled={isGeneratingSelected || isGeneratingOptIn || isExtracting}
+            onClick={handleGenerateForSelectedUseCases}
+            className="w-full py-2 px-3 rounded-xl bg-[#F8CE46] hover:bg-[#f0c22e] text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition active:scale-[0.98] disabled:opacity-60"
+          >
+            {isGeneratingSelected ? (
+              <>
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <span>Generating for {(formData.selectedUseCases || []).length} selected...</span>
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>
+                  Generate Samples for Selected ({(formData.selectedUseCases || []).length})
+                </span>
+              </>
+            )}
+          </button>
+        )}
       </div>
 
       {/* Use Case Description & Opt-In Workflow */}

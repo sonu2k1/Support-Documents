@@ -535,6 +535,7 @@ export async function generateOptInWithAi(
     phoneNumber?: string;
     email?: string;
     businessIndustry?: string;
+    selectedUseCases?: BusinessUseCase[];
   },
   provider: AiProvider = "gemini"
 ): Promise<{
