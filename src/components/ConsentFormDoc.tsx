@@ -41,6 +41,19 @@ export const ConsentFormDoc: React.FC<DocProps> = ({ info, highlight }) => {
       ? info.optInForm.bullets
       : defaultBulletsTemp2;
 
+  const defaultBulletsTemp3 = [
+    "Responses to service inquiries and customer questions.",
+    "Appointment or interview scheduling, rescheduling, reminders, and confirmations.",
+    "Status updates and follow-ups regarding your requests.",
+    "Service, placement, or assignment notifications.",
+    "Onboarding and administrative instructions.",
+    "Account notifications and customer care support.",
+  ];
+  const activeBulletsTemp3 =
+    info.optInForm?.bullets && info.optInForm.bullets.length > 0
+      ? info.optInForm.bullets
+      : defaultBulletsTemp3;
+
   const mark = (val: string, fallback: string = "") => {
     const text = val || fallback;
     if (!highlight) return text;
@@ -50,6 +63,177 @@ export const ConsentFormDoc: React.FC<DocProps> = ({ info, highlight }) => {
       </mark>
     );
   };
+
+  if (tpl.id === "temp3") {
+    return (
+      <div className="space-y-6">
+        <div className="doc-page max-w-[820px] mx-auto px-10 py-9 sm:px-14 sm:py-11 bg-white text-slate-900 font-sans text-[12.5px] leading-relaxed select-text shadow-md border border-slate-200 relative">
+          {/* Header */}
+          <div className="text-center mb-5">
+            <h1 className="text-[19px] font-extrabold text-[#1E3A5F] tracking-tight uppercase">
+              SMS CONSENT &amp; CUSTOMER CARE OPT-IN AUTHORIZATION
+            </h1>
+            <p className="text-[13px] text-slate-600 font-medium mt-1">
+              {mark(brand)}
+            </p>
+          </div>
+
+          {/* 2-Column Bordered Business Info Table */}
+          <div className="border border-slate-300 bg-[#F1F5F9] rounded-sm overflow-hidden mb-5 text-[12px]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-300 border-b border-slate-300">
+              <div className="px-3.5 py-2">
+                <span className="font-bold text-slate-900">Legal company: </span>
+                <span className="text-slate-800">{mark(info.legalCompany, "[Legal Company]")}</span>
+              </div>
+              <div className="px-3.5 py-2">
+                <span className="font-bold text-slate-900">DBA / Brand: </span>
+                <span className="text-slate-800">{mark(brand)}</span>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-300 border-b border-slate-300">
+              <div className="px-3.5 py-2 break-all">
+                <span className="font-bold text-slate-900">Website: </span>
+                <a
+                  href={info.website}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[#1155cc] underline hover:text-blue-800"
+                >
+                  {mark(info.website, "[Website URL]")}
+                </a>
+              </div>
+              <div className="px-3.5 py-2">
+                <span className="font-bold text-slate-900">Business phone: </span>
+                <span className="text-slate-800">{mark(info.phoneNumber, "[Phone Number]")}</span>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-300">
+              <div className="px-3.5 py-2">
+                <span className="font-bold text-slate-900">Business address: </span>
+                <span className="text-slate-800">{mark(info.businessAddress, "[Business Address]")}</span>
+              </div>
+              <div className="px-3.5 py-2">
+                {info.email ? (
+                  <>
+                    <span className="font-bold text-slate-900">Email: </span>
+                    <span className="text-slate-800">{mark(info.email)}</span>
+                  </>
+                ) : (
+                  <span className="text-transparent select-none">&nbsp;</span>
+                )}
+              </div>
+            </div>
+            {info.customFields && info.customFields.length > 0 && (
+              <div className="border-t border-slate-300 px-3.5 py-2 flex flex-wrap gap-x-6 gap-y-1">
+                {info.customFields.map((field) => (
+                  <div key={field.id}>
+                    <span className="font-bold text-slate-900">{field.label}: </span>
+                    <span className="text-slate-800">{mark(field.value)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* SMS Consent */}
+          <h3 className="text-[14px] font-bold text-[#1E3A5F] mb-1.5">
+            SMS Consent
+          </h3>
+          <p className="text-slate-800 mb-2">
+            By providing your mobile phone number and selecting the YES checkbox below, you expressly agree to receive recurring SMS/text messages from {mark(brand)} regarding {activePurpose}. You may receive messages about the following:
+          </p>
+          <ul className="list-disc pl-5 space-y-1 text-slate-800 mb-2.5">
+            {activeBulletsTemp3.map((b, idx) => (
+              <li key={idx}>{b}</li>
+            ))}
+          </ul>
+          <p className="text-slate-800 mb-4">
+            Message frequency varies based on your interactions and related activities. Message and data rates may apply. Reply <strong>STOP</strong> at any time to opt out or <strong>HELP</strong> for assistance. {activeCondition}
+          </p>
+
+          {/* Your SMS Consent Choice */}
+          <h3 className="text-[14px] font-bold text-[#1E3A5F] mb-2">
+            Your SMS Consent Choice
+          </h3>
+          <div className="border border-slate-300 bg-[#F1F5F9] rounded-sm mb-5 divide-y divide-slate-300 text-[12px]">
+            <div className="px-3.5 py-2.5 flex items-start gap-2.5">
+              <span className="w-3.5 h-3.5 border-[1.5px] border-slate-800 bg-white inline-block flex-shrink-0 mt-0.5 rounded-[2px]" />
+              <p className="text-slate-800">
+                <strong>YES —</strong> I agree to receive recurring SMS/text messages from {mark(brand)} about the message categories listed above. I understand that message frequency varies, message and data rates may apply, and I can reply STOP to opt out or HELP for assistance.
+              </p>
+            </div>
+            <div className="px-3.5 py-2.5 flex items-start gap-2.5">
+              <span className="w-3.5 h-3.5 border-[1.5px] border-slate-800 bg-white inline-block flex-shrink-0 mt-0.5 rounded-[2px]" />
+              <p className="text-slate-800">
+                <strong>NO —</strong> I do not agree to receive SMS/text messages. I understand that I may still contact {mark(brand)} through other available channels.
+              </p>
+            </div>
+          </div>
+
+          {/* Customer Information */}
+          <h3 className="text-[14px] font-bold text-[#1E3A5F] mb-2.5">
+            Customer Information
+          </h3>
+          <div className="space-y-3.5 mb-5 text-[12px]">
+            {[
+              "Customer name:",
+              "Mobile phone number:",
+              "Email address:",
+              "Customer signature:",
+              "Date:",
+            ].map((label) => (
+              <div key={label} className="flex items-end gap-4">
+                <span className="font-bold text-slate-900 w-40 flex-shrink-0">{label}</span>
+                <div className="flex-1 border-b border-slate-400 h-3.5" />
+              </div>
+            ))}
+          </div>
+
+          {/* SMS Program Disclosures */}
+          <h3 className="text-[14px] font-bold text-[#1E3A5F] mb-1">
+            SMS Program Disclosures
+          </h3>
+          <p className="text-slate-800 text-[12px] mb-4">
+            Reply <strong>STOP</strong> to opt out at any time. Reply <strong>HELP</strong> for assistance. Message and data rates may apply; message frequency varies. {mark(brand)} does not share mobile numbers or SMS consent with third parties or affiliates for their own marketing or promotional purposes.
+          </p>
+
+          {/* Privacy Policy & Terms */}
+          <h3 className="text-[14px] font-bold text-[#1E3A5F] mb-1">
+            Privacy Policy &amp; Terms
+          </h3>
+          <div className="space-y-0.5 mb-3.5 text-slate-800 text-[12px]">
+            <div>
+              <span className="font-semibold">Privacy Policy: </span>
+              <a
+                href={privacyUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[#1155cc] underline break-all"
+              >
+                View Privacy Policy ({mark(privacyUrl)})
+              </a>
+            </div>
+            <div>
+              <span className="font-semibold">Terms &amp; Conditions: </span>
+              <a
+                href={termsUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[#1155cc] underline break-all"
+              >
+                View Terms &amp; Conditions ({mark(termsUrl)})
+              </a>
+            </div>
+          </div>
+
+          {/* Voluntary Consent Compliance Footer */}
+          <p className="text-[10.5px] text-slate-500 leading-snug pt-2 border-t border-slate-200">
+            Please retain a copy of this authorization for your records. The YES checkbox must be selected voluntarily by the customer and must not be pre-checked. Do not submit consent on behalf of a customer.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (tpl.id === "temp2") {
     return (

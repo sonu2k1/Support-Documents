@@ -262,6 +262,81 @@ export function getStructuredDocumentData(
         ? info.optInForm.bullets
         : null;
 
+    if (tpl.id === "temp3") {
+      blocks.push({
+        type: "title",
+        text: "SMS CONSENT & CUSTOMER CARE OPT-IN AUTHORIZATION",
+        align: "center",
+      });
+      blocks.push({ type: "subtitle", text: brand, align: "center" });
+
+      blocks.push({ type: "key_value", key: "Legal company: ", value: info.legalCompany });
+      blocks.push({ type: "key_value", key: "DBA / Brand: ", value: brand });
+      blocks.push({ type: "key_value", key: "Website: ", value: info.website, isLink: true });
+      blocks.push({ type: "key_value", key: "Business phone: ", value: info.phoneNumber });
+      blocks.push({ type: "key_value", key: "Business address: ", value: info.businessAddress });
+      if (info.email) {
+        blocks.push({ type: "key_value", key: "Email: ", value: info.email });
+      }
+      (info.customFields || []).forEach((f) => {
+        if (f.label && f.value) {
+          blocks.push({ type: "key_value", key: `${f.label}: `, value: f.value });
+        }
+      });
+
+      blocks.push({ type: "heading", text: "SMS Consent" });
+      blocks.push({
+        type: "paragraph",
+        text: `By providing your mobile phone number and selecting the YES checkbox below, you expressly agree to receive recurring SMS/text messages from ${brand} regarding ${activePurpose}. You may receive messages about the following:`,
+      });
+      (customBullets || [
+        "Responses to service inquiries and customer questions.",
+        "Appointment or interview scheduling, rescheduling, reminders, and confirmations.",
+        "Status updates and follow-ups regarding your requests.",
+        "Service, placement, or assignment notifications.",
+        "Onboarding and administrative instructions.",
+        "Account notifications and customer care support.",
+      ]).forEach((b) => blocks.push({ type: "bullet", text: b }));
+      blocks.push({
+        type: "paragraph",
+        text: `Message frequency varies based on your interactions and related activities. Message and data rates may apply. Reply STOP at any time to opt out or HELP for assistance. ${activeCondition}`,
+      });
+
+      blocks.push({ type: "heading", text: "Your SMS Consent Choice" });
+      blocks.push({
+        type: "checkbox",
+        text: `YES — I agree to receive recurring SMS/text messages from ${brand} about the message categories listed above. I understand that message frequency varies, message and data rates may apply, and I can reply STOP to opt out or HELP for assistance.`,
+      });
+      blocks.push({
+        type: "checkbox",
+        text: `NO — I do not agree to receive SMS/text messages. I understand that I may still contact ${brand} through other available channels.`,
+      });
+
+      blocks.push({ type: "heading", text: "Customer Information" });
+      [
+        "Customer name:",
+        "Mobile phone number:",
+        "Email address:",
+        "Customer signature:",
+        "Date:",
+      ].forEach((label) => blocks.push({ type: "signature", label }));
+
+      blocks.push({ type: "heading", text: "SMS Program Disclosures" });
+      blocks.push({
+        type: "paragraph",
+        text: `Reply STOP to opt out at any time. Reply HELP for assistance. Message and data rates may apply; message frequency varies. ${brand} does not share mobile numbers or SMS consent with third parties or affiliates for their own marketing or promotional purposes.`,
+      });
+
+      blocks.push({ type: "heading", text: "Privacy Policy & Terms" });
+      blocks.push({ type: "key_value", key: "Privacy Policy: ", value: privacyUrl, isLink: true });
+      blocks.push({ type: "key_value", key: "Terms & Conditions: ", value: termsUrl, isLink: true });
+      blocks.push({
+        type: "paragraph",
+        text: "Please retain a copy of this authorization for your records. The YES checkbox must be selected voluntarily by the customer and must not be pre-checked. Do not submit consent on behalf of a customer.",
+      });
+      return { title, content, blocks };
+    }
+
     if (tpl.id === "temp2") {
       blocks.push({
         type: "title",

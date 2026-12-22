@@ -203,7 +203,7 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
       try {
         const previewUrl = await fileToDataUrl(file);
         const result = await extractCompanyInfoFromImage(file, aiProvider);
-        const { data, source, filledCount } = result;
+        const { data, source, filledCount, websiteAnalyzed } = result;
 
         if (filledCount === 0) {
           setExtractStatus({
@@ -282,17 +282,18 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
           onOrgDomainDetected?.(data.website.trim());
         }
 
+        const websiteBadge = websiteAnalyzed ? " • Website analyzed" : "";
         setExtractStatus({
           type: "success",
           message:
             source === "gemini"
-              ? `Gemini filled ${filledCount} fields + Use Case, Opt-In & Sample Messages`
+              ? `Gemini filled ${filledCount} fields + Use Case, Opt-In & Sample Messages${websiteBadge}`
               : source === "groq"
-                ? `Groq filled ${filledCount} fields + Use Case, Opt-In & Sample Messages`
+                ? `Groq filled ${filledCount} fields + Use Case, Opt-In & Sample Messages${websiteBadge}`
                 : source === "openrouter"
-                  ? `OpenRouter filled ${filledCount} fields + Use Case, Opt-In & Sample Messages`
+                  ? `OpenRouter filled ${filledCount} fields + Use Case, Opt-In & Sample Messages${websiteBadge}`
                   : source === "nvidia"
-                    ? `NVIDIA filled ${filledCount} fields + Use Case, Opt-In & Sample Messages`
+                    ? `NVIDIA filled ${filledCount} fields + Use Case, Opt-In & Sample Messages${websiteBadge}`
                     : `Auto-filled ${filledCount} field${filledCount > 1 ? "s" : ""} (Offline OCR)`,
           previewUrl,
         });
@@ -307,7 +308,7 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
         refreshPoolHealth(aiProvider);
       }
     },
-    [formData, setFormData, aiProvider, refreshPoolHealth]
+    [formData, setFormData, aiProvider, refreshPoolHealth, onOrgDomainDetected]
   );
 
   // Global Cmd+V / Ctrl+V paste listener
