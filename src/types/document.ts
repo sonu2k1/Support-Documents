@@ -61,6 +61,13 @@ export interface OptInFormContent {
   conditionText: string;
 }
 
+export interface PrivacyPolicyContent {
+  informationWeCollect: string;
+  howWeUseBullets: string[];
+  smsCommunications: string;
+  consentText: string;
+}
+
 export interface CompanyInfo {
   legalCompany: string;
   dba: string;
@@ -78,6 +85,7 @@ export interface CompanyInfo {
   useCaseDescription?: string;
   optInWorkflow?: string;
   optInForm?: OptInFormContent;
+  privacyPolicyContent?: PrivacyPolicyContent;
   // Dynamic list of sample messages (Add / Edit / Delete)
   sampleMessages: SampleMessageItem[];
   // Dynamic list of custom fields (Add / Edit / Delete)

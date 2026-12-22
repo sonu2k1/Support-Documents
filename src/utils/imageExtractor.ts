@@ -12,6 +12,13 @@ export interface ExtractedOptInForm {
   conditionText: string;
 }
 
+export interface ExtractedPrivacyPolicyContent {
+  informationWeCollect: string;
+  howWeUseBullets: string[];
+  smsCommunications: string;
+  consentText: string;
+}
+
 export interface ExtractedCompanyInfo {
   legalCompany?: string;
   dba?: string;
@@ -24,6 +31,7 @@ export interface ExtractedCompanyInfo {
   useCaseDescription?: string;
   optInWorkflow?: string;
   optInForm?: ExtractedOptInForm;
+  privacyPolicyContent?: ExtractedPrivacyPolicyContent;
   sampleMessages?: ExtractedSampleMessage[];
 }
 
@@ -427,6 +435,8 @@ export async function extractCompanyInfoFromImage(
                 optInWorkflow:
                   researched.data.optInWorkflow || d.optInWorkflow,
                 optInForm: researched.data.optInForm || d.optInForm,
+                privacyPolicyContent:
+                  researched.data.privacyPolicyContent || d.privacyPolicyContent,
                 sampleMessages:
                   researched.data.sampleMessages &&
                   researched.data.sampleMessages.length > 0

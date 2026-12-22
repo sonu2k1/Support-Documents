@@ -79,30 +79,40 @@ export function getStructuredDocumentData(
     blocks.push({ type: "heading", text: "Information We Collect" });
     blocks.push({
       type: "paragraph",
-      text: "We may collect your name, mobile phone number, email address, mailing address, employment or application information, communication preferences, and any information you voluntarily provide through our website, forms, phone calls, SMS conversations, or in-person interactions.",
+      text:
+        info.privacyPolicyContent?.informationWeCollect ||
+        "We may collect your name, mobile phone number, email address, mailing address, service or inquiry information, communication preferences, and any information you voluntarily provide through our website, forms, phone calls, SMS conversations, or in-person interactions.",
     });
 
     blocks.push({ type: "heading", text: "How We Use Your Information" });
     blocks.push({ type: "paragraph", text: "We use your information to:" });
-    [
-      "Respond to customer inquiries and provide customer support.",
-      "Send account notifications and service-related updates.",
-      "Schedule interviews, appointments, and onboarding activities.",
-      "Share job opportunities, hiring events, career resources, and other marketing communications when you have consented.",
-      "Send public service announcements, including office closures, weather-related updates, emergency notifications, or other important service announcements.",
-      "Maintain our records, improve our services, and comply with applicable laws.",
-    ].forEach((b) => blocks.push({ type: "bullet", text: b }));
+    (info.privacyPolicyContent?.howWeUseBullets &&
+    info.privacyPolicyContent.howWeUseBullets.length > 0
+      ? info.privacyPolicyContent.howWeUseBullets
+      : [
+          "Respond to customer inquiries and provide customer support.",
+          "Send account notifications and service-related updates.",
+          "Schedule appointments, consultations, or follow-up activities.",
+          "Share service updates, announcements, and marketing communications when you have consented.",
+          "Send important service announcements, including office closures or schedule changes.",
+          "Maintain our records, improve our services, and comply with applicable laws.",
+        ]
+    ).forEach((b) => blocks.push({ type: "bullet", text: b }));
 
     blocks.push({ type: "heading", text: "SMS Communications" });
     blocks.push({
       type: "paragraph",
-      text: "If you opt in to receive text messages, you may receive Customer Care, Account Notification, Marketing, and Public Service Announcement messages. Message frequency varies based on your interactions with us. Message and data rates may apply. Reply STOP to opt out at any time or HELP for assistance.",
+      text:
+        info.privacyPolicyContent?.smsCommunications ||
+        "If you opt in to receive text messages, you may receive Customer Care, Account Notification, and Marketing messages tailored to your interactions with us. Message frequency varies based on your interactions with us. Message and data rates may apply. Reply STOP to opt out at any time or HELP for assistance.",
     });
 
     blocks.push({ type: "heading", text: "Consent" });
     blocks.push({
       type: "paragraph",
-      text: "Your consent to receive SMS messages is voluntary and is not a condition of employment or receiving our services. You may withdraw your consent at any time by replying STOP.",
+      text:
+        info.privacyPolicyContent?.consentText ||
+        "Your consent to receive SMS messages is voluntary and is not a condition of employment or receiving our services. You may withdraw your consent at any time by replying STOP.",
     });
 
     blocks.push({ type: "heading", text: "Sharing of Information" });

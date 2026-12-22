@@ -13,6 +13,13 @@ export interface ExtractedOptInForm {
   conditionText: string;
 }
 
+export interface ExtractedPrivacyPolicyContent {
+  informationWeCollect: string;
+  howWeUseBullets: string[];
+  smsCommunications: string;
+  consentText: string;
+}
+
 export interface ExtractedCompanyInfo {
   legalCompany?: string;
   dba?: string;
@@ -25,6 +32,7 @@ export interface ExtractedCompanyInfo {
   useCaseDescription?: string;
   optInWorkflow?: string;
   optInForm?: ExtractedOptInForm;
+  privacyPolicyContent?: ExtractedPrivacyPolicyContent;
   sampleMessages?: ExtractedSampleMessage[];
 }
 
@@ -96,6 +104,12 @@ Return ONLY a valid JSON object with these exact keys:
     "bullets": [],
     "conditionText": ""
   },
+  "privacyPolicyContent": {
+    "informationWeCollect": "Tailored 1-sentence paragraph describing what personal info this SPECIFIC company collects based on its industry & services (e.g. patient/appointment info for Healthcare, application/employment info for Staffing, order/service info for Home Services), mentioning website, forms, phone calls, SMS, or in-person interactions.",
+    "howWeUseBullets": ["5 to 6 concise bullets matching THIS company's real services and selectedUseCases (do NOT use staffing/job wording unless it is a Staffing company!). Always include a final bullet: 'Maintain our records, improve our services, and comply with applicable laws.'"],
+    "smsCommunications": "1-2 sentences listing the EXACT selectedUseCases that opted-in users may receive, plus 'Message frequency varies based on your interactions with us. Message and data rates may apply. Reply STOP to opt out at any time or HELP for assistance.'",
+    "consentText": "1-2 sentences tailored to the industry stating consent is voluntary and not a condition of receiving care/services/employment, and users may withdraw consent by replying STOP."
+  },
   "sampleMessages": [
     { "title": "Account Notification", "message": "" },
     { "title": "Customer Care", "message": "" },
@@ -166,6 +180,12 @@ Return ONLY a valid JSON object with these exact keys:
     "purposePhrase": "Short phrase matching the brand's industry and selected use-cases (e.g. 'Customer Care, Account Notifications, and Marketing purposes')",
     "bullets": ["6 to 8 concise, specific, industry-tailored SMS message categories covering each selected use-case (mirroring approved 10DLC Opt-In Authorization bullets: inquiries & scheduling, confirmations & reminders, billing/admin updates, service/promotional announcements)"],
     "conditionText": "One sentence matching the industry (e.g. 'Consent is not a condition of employment or receiving services.' or 'Consent is not a condition of receiving medical care or services.')"
+  },
+  "privacyPolicyContent": {
+    "informationWeCollect": "Tailored 1-sentence paragraph describing what info THIS company collects based on its live website & industry (e.g. patient/appointment info for Healthcare, order/service details for Retail/Services, application info for Staffing), mentioning website, forms, phone calls, SMS, or in-person interactions.",
+    "howWeUseBullets": ["5 to 6 concise bullets tailored to THIS company's REAL website services and selectedUseCases (never include job/interview wording for non-staffing companies!). End with: 'Maintain our records, improve our services, and comply with applicable laws.'"],
+    "smsCommunications": "Tailored paragraph stating opted-in users may receive messages for the EXACT selectedUseCases, plus 'Message frequency varies based on your interactions with us. Message and data rates may apply. Reply STOP to opt out at any time or HELP for assistance.'",
+    "consentText": "1-2 sentences stating SMS consent is voluntary and not a condition of receiving the company's specific services (or employment if Staffing), and users can withdraw consent at any time by replying STOP."
   },
   "sampleMessages": [
     { "title": "Matching selected use-case #1", "message": "Follow verified 10DLC style: start with 'Hi [Patient/Customer/Client/Candidate Name],' tailored to industry, mention '${companyInfo.dba || companyInfo.legalCompany || "the business"}', describe their actual service naturally, include 'Visit ${companyInfo.website || ""}', and end with 'Reply STOP to opt out.' No emojis or spammy promos." },
@@ -493,6 +513,42 @@ function sanitizeOptInForm(raw: unknown): ExtractedOptInForm | undefined {
   return { purposePhrase, bullets, conditionText };
 }
 
+function sanitizePrivacyPolicyContent(
+  raw: unknown
+): ExtractedPrivacyPolicyContent | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const obj = raw as Record<string, unknown>;
+  const informationWeCollect =
+    typeof obj.informationWeCollect === "string"
+      ? obj.informationWeCollect.trim()
+      : "";
+  const smsCommunications =
+    typeof obj.smsCommunications === "string"
+      ? obj.smsCommunications.trim()
+      : "";
+  const consentText =
+    typeof obj.consentText === "string" ? obj.consentText.trim() : "";
+  const howWeUseBullets = Array.isArray(obj.howWeUseBullets)
+    ? obj.howWeUseBullets
+        .map((b) => (typeof b === "string" ? b.trim() : ""))
+        .filter(Boolean)
+    : [];
+  if (
+    !informationWeCollect &&
+    howWeUseBullets.length === 0 &&
+    !smsCommunications &&
+    !consentText
+  ) {
+    return undefined;
+  }
+  return {
+    informationWeCollect,
+    howWeUseBullets,
+    smsCommunications,
+    consentText,
+  };
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -628,6 +684,9 @@ export async function POST(req: NextRequest) {
             useCaseDescription: (parsed.useCaseDescription || "").trim(),
             optInWorkflow: (parsed.optInWorkflow || "").trim(),
             optInForm: sanitizeOptInForm(parsed.optInForm),
+            privacyPolicyContent: sanitizePrivacyPolicyContent(
+              parsed.privacyPolicyContent
+            ),
             sampleMessages: sanitizeSampleMessages(parsed.sampleMessages),
           };
 
@@ -740,6 +799,9 @@ export async function POST(req: NextRequest) {
             useCaseDescription: (parsed.useCaseDescription || "").trim(),
             optInWorkflow: (parsed.optInWorkflow || "").trim(),
             optInForm: sanitizeOptInForm(parsed.optInForm),
+            privacyPolicyContent: sanitizePrivacyPolicyContent(
+              parsed.privacyPolicyContent
+            ),
             sampleMessages: sanitizeSampleMessages(parsed.sampleMessages),
           };
 
@@ -884,6 +946,9 @@ export async function POST(req: NextRequest) {
             useCaseDescription: (parsed.useCaseDescription || "").trim(),
             optInWorkflow: (parsed.optInWorkflow || "").trim(),
             optInForm: sanitizeOptInForm(parsed.optInForm),
+            privacyPolicyContent: sanitizePrivacyPolicyContent(
+              parsed.privacyPolicyContent
+            ),
             sampleMessages: sanitizeSampleMessages(parsed.sampleMessages),
           };
 
@@ -1027,6 +1092,9 @@ export async function POST(req: NextRequest) {
             useCaseDescription: (parsed.useCaseDescription || "").trim(),
             optInWorkflow: (parsed.optInWorkflow || "").trim(),
             optInForm: sanitizeOptInForm(parsed.optInForm),
+            privacyPolicyContent: sanitizePrivacyPolicyContent(
+              parsed.privacyPolicyContent
+            ),
             sampleMessages: sanitizeSampleMessages(parsed.sampleMessages),
           };
 
