@@ -112,11 +112,21 @@ function buildTextOnlyPrompt(
     phoneNumber?: string;
     email?: string;
     businessIndustry?: string;
+    selectedUseCases?: BusinessUseCase[];
   },
   websiteSummary?: string | null
 ): string {
   const websiteContextBlock = websiteSummary
     ? `\nLive Website Research (fetched directly from ${companyInfo.website || "the company website"} — prioritize these REAL services, terminology, and audience over guesses):\n"""\n${websiteSummary}\n"""\n`
+    : "";
+
+  const userPickedUseCases =
+    companyInfo.selectedUseCases && companyInfo.selectedUseCases.length > 0
+      ? companyInfo.selectedUseCases
+      : null;
+
+  const useCaseInstruction = userPickedUseCases
+    ? `\nIMPORTANT — USER MANUALLY SELECTED THESE EXACT BUSINESS USE-CASES:\n${userPickedUseCases.map((u) => `- "${u}"`).join("\n")}\nYou MUST keep "selectedUseCases" as this EXACT list (do NOT add or remove any), tailor "useCaseDescription", "optInWorkflow", and "optInForm" specifically to them, and generate EXACTLY ${userPickedUseCases.length} "sampleMessages" — ONE message per selected use-case using the EXACT use-case name as each message's "title".\n`
     : "";
 
   return `You are an expert A2P 10DLC compliance copywriter.
@@ -130,7 +140,7 @@ Company Details:
 - Address: ${companyInfo.businessAddress || ""}
 - Phone: ${companyInfo.phoneNumber || ""}
 - Email: ${companyInfo.email || ""}
-${websiteContextBlock}
+${websiteContextBlock}${useCaseInstruction}
 
 Allowed Business Use-cases (choose ONLY exact strings from this list based on the brand's actual Legal Name, DBA, Website, and Industry — do NOT blindly pick the same 3 every time):
 ${USE_CASES_LIST_TEXT}
@@ -499,6 +509,7 @@ export async function POST(req: NextRequest) {
         phoneNumber?: string;
         email?: string;
         businessIndustry?: string;
+        selectedUseCases?: BusinessUseCase[];
       };
     };
 
