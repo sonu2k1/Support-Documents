@@ -61,7 +61,8 @@ export const PrivacyPolicyDoc: React.FC<DocProps> = ({ info, highlight }) => {
           Information We Collect
         </h3>
         <p className="text-black text-justify leading-normal">
-          We may collect your name, mobile phone number, email address, mailing address, employment or application information, communication preferences, and any information you voluntarily provide through our website, forms, phone calls, SMS conversations, or in-person interactions.
+          {info.privacyPolicyContent?.informationWeCollect ||
+            "We may collect your name, mobile phone number, email address, mailing address, service or inquiry information, communication preferences, and any information you voluntarily provide through our website, forms, phone calls, SMS conversations, or in-person interactions."}
         </p>
       </section>
 
@@ -72,12 +73,20 @@ export const PrivacyPolicyDoc: React.FC<DocProps> = ({ info, highlight }) => {
         </h3>
         <p className="text-black mb-2">We use your information to:</p>
         <ul className="list-disc pl-6 space-y-1 text-black">
-          <li>Respond to customer inquiries and provide customer support.</li>
-          <li>Send account notifications and service-related updates.</li>
-          <li>Schedule interviews, appointments, and onboarding activities.</li>
-          <li>Share job opportunities, hiring events, career resources, and other marketing communications when you have consented.</li>
-          <li>Send public service announcements, including office closures, weather-related updates, emergency notifications, or other important service announcements.</li>
-          <li>Maintain our records, improve our services, and comply with applicable laws.</li>
+          {(info.privacyPolicyContent?.howWeUseBullets &&
+          info.privacyPolicyContent.howWeUseBullets.length > 0
+            ? info.privacyPolicyContent.howWeUseBullets
+            : [
+                "Respond to customer inquiries and provide customer support.",
+                "Send account notifications and service-related updates.",
+                "Schedule appointments, consultations, or follow-up activities.",
+                "Share service updates, announcements, and marketing communications when you have consented.",
+                "Send important service announcements, including office closures or schedule changes.",
+                "Maintain our records, improve our services, and comply with applicable laws.",
+              ]
+          ).map((bullet, idx) => (
+            <li key={idx}>{bullet}</li>
+          ))}
         </ul>
       </section>
 
@@ -87,7 +96,8 @@ export const PrivacyPolicyDoc: React.FC<DocProps> = ({ info, highlight }) => {
           SMS Communications
         </h3>
         <p className="text-black leading-normal">
-          If you opt in to receive text messages, you may receive Customer Care, Account Notification, Marketing, and Public Service Announcement messages. Message frequency varies based on your interactions with us. Message and data rates may apply. Reply STOP to opt out at any time or HELP for assistance.
+          {info.privacyPolicyContent?.smsCommunications ||
+            "If you opt in to receive text messages, you may receive Customer Care, Account Notification, and Marketing messages tailored to your interactions with us. Message frequency varies based on your interactions with us. Message and data rates may apply. Reply STOP to opt out at any time or HELP for assistance."}
         </p>
       </section>
 
@@ -97,7 +107,8 @@ export const PrivacyPolicyDoc: React.FC<DocProps> = ({ info, highlight }) => {
           Consent
         </h3>
         <p className="text-black leading-normal">
-          Your consent to receive SMS messages is voluntary and is not a condition of employment or receiving our services. You may withdraw your consent at any time by replying STOP.
+          {info.privacyPolicyContent?.consentText ||
+            "Your consent to receive SMS messages is voluntary and is not a condition of employment or receiving our services. You may withdraw your consent at any time by replying STOP."}
         </p>
       </section>
 

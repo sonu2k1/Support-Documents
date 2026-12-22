@@ -77,7 +77,9 @@ export function generatePrivacyPolicyDocx(info: CompanyInfo): Document {
             spacing: { before: 200, after: 120 },
           }),
           new Paragraph({
-            text: "We may collect your name, mobile phone number, email address, mailing address, employment or application information, communication preferences, and any information you voluntarily provide through our website, forms, phone calls, SMS conversations, or in-person interactions.",
+            text:
+              info.privacyPolicyContent?.informationWeCollect ||
+              "We may collect your name, mobile phone number, email address, mailing address, service or inquiry information, communication preferences, and any information you voluntarily provide through our website, forms, phone calls, SMS conversations, or in-person interactions.",
             spacing: { after: 200 },
           }),
           new Paragraph({
@@ -89,12 +91,24 @@ export function generatePrivacyPolicyDocx(info: CompanyInfo): Document {
             text: "We use your information to:",
             spacing: { after: 80 },
           }),
-          new Paragraph({ text: "• Respond to customer inquiries and provide customer support.", spacing: { after: 40 } }),
-          new Paragraph({ text: "• Send account notifications and service-related updates.", spacing: { after: 40 } }),
-          new Paragraph({ text: "• Schedule interviews, appointments, and onboarding activities.", spacing: { after: 40 } }),
-          new Paragraph({ text: "• Share job opportunities, hiring events, career resources, and other marketing communications when you have consented.", spacing: { after: 40 } }),
-          new Paragraph({ text: "• Send public service announcements, including office closures, weather-related updates, emergency notifications, or other important service announcements.", spacing: { after: 40 } }),
-          new Paragraph({ text: "• Maintain our records, improve our services, and comply with applicable laws.", spacing: { after: 200 } }),
+          ...(info.privacyPolicyContent?.howWeUseBullets &&
+          info.privacyPolicyContent.howWeUseBullets.length > 0
+            ? info.privacyPolicyContent.howWeUseBullets
+            : [
+                "Respond to customer inquiries and provide customer support.",
+                "Send account notifications and service-related updates.",
+                "Schedule appointments, consultations, or follow-up activities.",
+                "Share service updates, announcements, and marketing communications when you have consented.",
+                "Send important service announcements, including office closures or schedule changes.",
+                "Maintain our records, improve our services, and comply with applicable laws.",
+              ]
+          ).map(
+            (bullet, idx, arr) =>
+              new Paragraph({
+                text: `• ${bullet}`,
+                spacing: { after: idx === arr.length - 1 ? 200 : 40 },
+              })
+          ),
 
           new Paragraph({
             text: "SMS Communications",
@@ -102,7 +116,9 @@ export function generatePrivacyPolicyDocx(info: CompanyInfo): Document {
             spacing: { before: 200, after: 120 },
           }),
           new Paragraph({
-            text: "If you opt in to receive text messages, you may receive Customer Care, Account Notification, Marketing, and Public Service Announcement messages. Message frequency varies based on your interactions with us. Message and data rates may apply. Reply STOP to opt out at any time or HELP for assistance.",
+            text:
+              info.privacyPolicyContent?.smsCommunications ||
+              "If you opt in to receive text messages, you may receive Customer Care, Account Notification, and Marketing messages tailored to your interactions with us. Message frequency varies based on your interactions with us. Message and data rates may apply. Reply STOP to opt out at any time or HELP for assistance.",
             spacing: { after: 200 },
           }),
           new Paragraph({
@@ -111,7 +127,9 @@ export function generatePrivacyPolicyDocx(info: CompanyInfo): Document {
             spacing: { before: 200, after: 120 },
           }),
           new Paragraph({
-            text: "Your consent to receive SMS messages is voluntary and is not a condition of employment or receiving our services. You may withdraw your consent at any time by replying STOP.",
+            text:
+              info.privacyPolicyContent?.consentText ||
+              "Your consent to receive SMS messages is voluntary and is not a condition of employment or receiving our services. You may withdraw your consent at any time by replying STOP.",
             spacing: { after: 200 },
           }),
           new Paragraph({

@@ -127,6 +127,8 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
         useCaseDescription: data.useCaseDescription || formData.useCaseDescription,
         optInWorkflow: data.optInWorkflow || formData.optInWorkflow,
         optInForm: data.optInForm || formData.optInForm,
+        privacyPolicyContent:
+          data.privacyPolicyContent || formData.privacyPolicyContent,
         sampleMessages: updatedSamples,
       });
     } catch (err) {
@@ -325,6 +327,8 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
           useCaseDescription: nextUseCase,
           optInWorkflow: nextOptIn,
           optInForm: data.optInForm || formData.optInForm,
+        privacyPolicyContent:
+          data.privacyPolicyContent || formData.privacyPolicyContent,
           privacyPolicyUrl: nextPrivacyUrl,
           termsUrl: nextTermsUrl,
           sampleMessages: updatedSamples,
@@ -419,6 +423,8 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
         useCaseDescription: data.useCaseDescription || formData.useCaseDescription,
         optInWorkflow: data.optInWorkflow || formData.optInWorkflow,
         optInForm: data.optInForm || formData.optInForm,
+        privacyPolicyContent:
+          data.privacyPolicyContent || formData.privacyPolicyContent,
         sampleMessages: updatedSamples,
       });
     } catch (err) {
