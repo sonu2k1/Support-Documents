@@ -35,6 +35,7 @@ export interface ExtractionResult {
   filledCount: number;
   keyUsed?: number;
   totalKeys?: number;
+  websiteAnalyzed?: boolean;
   note?: string;
 }
 
@@ -391,23 +392,71 @@ export async function extractCompanyInfoFromImage(
         json.data
       ) {
         const d = json.data as ExtractedCompanyInfo;
+        let enrichedData = d;
+        let websiteAnalyzed = false;
+
+        // Step 2: If screenshot contains a website URL, research the live website
+        // so Use-cases, Opt-In text, Consent Form bullets & Sample Messages match real services.
+        if (d.website && d.website.trim()) {
+          try {
+            const researched = await generateOptInWithAi(
+              {
+                legalCompany: d.legalCompany,
+                dba: d.dba,
+                website: d.website,
+                businessAddress: d.businessAddress,
+                phoneNumber: d.phoneNumber,
+                email: d.email,
+                businessIndustry: d.businessIndustry,
+              },
+              provider
+            );
+            if (researched.websiteAnalyzed && researched.data) {
+              websiteAnalyzed = true;
+              enrichedData = {
+                ...d,
+                businessIndustry:
+                  researched.data.businessIndustry || d.businessIndustry,
+                selectedUseCases:
+                  researched.data.selectedUseCases &&
+                  researched.data.selectedUseCases.length > 0
+                    ? researched.data.selectedUseCases
+                    : d.selectedUseCases,
+                useCaseDescription:
+                  researched.data.useCaseDescription || d.useCaseDescription,
+                optInWorkflow:
+                  researched.data.optInWorkflow || d.optInWorkflow,
+                optInForm: researched.data.optInForm || d.optInForm,
+                sampleMessages:
+                  researched.data.sampleMessages &&
+                  researched.data.sampleMessages.length > 0
+                    ? researched.data.sampleMessages
+                    : d.sampleMessages,
+              };
+            }
+          } catch (researchErr) {
+            console.warn("Step 2 website research skipped:", researchErr);
+          }
+        }
+
         const stringCount = [
-          d.legalCompany,
-          d.dba,
-          d.website,
-          d.businessAddress,
-          d.phoneNumber,
-          d.email,
-          d.businessIndustry,
-          d.useCaseDescription,
-          d.optInWorkflow,
+          enrichedData.legalCompany,
+          enrichedData.dba,
+          enrichedData.website,
+          enrichedData.businessAddress,
+          enrichedData.phoneNumber,
+          enrichedData.email,
+          enrichedData.businessIndustry,
+          enrichedData.useCaseDescription,
+          enrichedData.optInWorkflow,
         ].filter((v) => typeof v === "string" && v.trim().length > 0).length;
         return {
-          data: d,
+          data: enrichedData,
           source: json.source,
           filledCount: stringCount,
           keyUsed: json.keyUsed,
           totalKeys: json.totalKeys,
+          websiteAnalyzed,
         };
       }
       if (json.geminiError) {
@@ -488,7 +537,11 @@ export async function generateOptInWithAi(
     businessIndustry?: string;
   },
   provider: AiProvider = "gemini"
-): Promise<{ data: ExtractedCompanyInfo; modelUsed?: string }> {
+): Promise<{
+  data: ExtractedCompanyInfo;
+  modelUsed?: string;
+  websiteAnalyzed?: boolean;
+}> {
   const res = await fetch("/api/extract-company-info", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -507,7 +560,11 @@ export async function generateOptInWithAi(
       json.source === "nvidia") &&
     json.data
   ) {
-    return { data: json.data as ExtractedCompanyInfo, modelUsed: json.modelUsed };
+    return {
+      data: json.data as ExtractedCompanyInfo,
+      modelUsed: json.modelUsed,
+      websiteAnalyzed: Boolean(json.websiteAnalyzed),
+    };
   }
 
   throw new Error(json.geminiError || "Could not generate Opt-In with AI right now.");

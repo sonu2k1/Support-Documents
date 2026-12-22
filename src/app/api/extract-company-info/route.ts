@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { BUSINESS_USE_CASES, BusinessUseCase } from "@/types/document";
+import { fetchWebsiteSummary } from "@/utils/websiteResearch";
 
 export interface ExtractedSampleMessage {
   title: string;
@@ -102,17 +103,24 @@ Return ONLY a valid JSON object with these exact keys:
   ]
 }`;
 
-function buildTextOnlyPrompt(companyInfo: {
-  legalCompany?: string;
-  dba?: string;
-  website?: string;
-  businessAddress?: string;
-  phoneNumber?: string;
-  email?: string;
-  businessIndustry?: string;
-}): string {
+function buildTextOnlyPrompt(
+  companyInfo: {
+    legalCompany?: string;
+    dba?: string;
+    website?: string;
+    businessAddress?: string;
+    phoneNumber?: string;
+    email?: string;
+    businessIndustry?: string;
+  },
+  websiteSummary?: string | null
+): string {
+  const websiteContextBlock = websiteSummary
+    ? `\nLive Website Research (fetched directly from ${companyInfo.website || "the company website"} — prioritize these REAL services, terminology, and audience over guesses):\n"""\n${websiteSummary}\n"""\n`
+    : "";
+
   return `You are an expert A2P 10DLC compliance copywriter.
-Based on the company details below, select the applicable Business Use-cases strictly from the allowed list, then generate tailored, carrier-compliant 10DLC campaign details, Opt-In Consent Form content, and SMS sample messages.
+Based on the company details${websiteSummary ? " AND live website content" : ""} below, select the applicable Business Use-cases strictly from the allowed list, then generate tailored, carrier-compliant 10DLC campaign details, Opt-In Consent Form content, and SMS sample messages.
 
 Company Details:
 - Legal Company: ${companyInfo.legalCompany || ""}
@@ -122,6 +130,7 @@ Company Details:
 - Address: ${companyInfo.businessAddress || ""}
 - Phone: ${companyInfo.phoneNumber || ""}
 - Email: ${companyInfo.email || ""}
+${websiteContextBlock}
 
 Allowed Business Use-cases (choose ONLY exact strings from this list based on the brand's actual Legal Name, DBA, Website, and Industry — do NOT blindly pick the same 3 every time):
 ${USE_CASES_LIST_TEXT}
@@ -509,6 +518,15 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Automatically research the company's live website for text-only generation
+    // (also used as Step 2 after screenshot OCR/vision extraction).
+    const websiteResearch =
+      !imageBase64 && companyInfo?.website
+        ? await fetchWebsiteSummary(companyInfo.website)
+        : null;
+    const websiteSummary = websiteResearch?.summary || null;
+    const websiteAnalyzed = Boolean(websiteSummary);
+
     // =========================================================================
     // NVIDIA NIM AI PROVIDER (OpenAI-compatible REST API)
     // =========================================================================
@@ -534,7 +552,7 @@ export async function POST(req: NextRequest) {
               },
             },
           ]
-        : buildTextOnlyPrompt(companyInfo || {});
+        : buildTextOnlyPrompt(companyInfo || {}, websiteSummary);
 
       let lastNvError = "";
       for (const modelName of models) {
@@ -612,6 +630,7 @@ export async function POST(req: NextRequest) {
             keyUsed: 1,
             totalKeys: 1,
             poolHealth: getPoolHealth("nvidia"),
+            websiteAnalyzed,
             data,
           });
         } catch (err) {
@@ -651,7 +670,7 @@ export async function POST(req: NextRequest) {
               },
             },
           ]
-        : buildTextOnlyPrompt(companyInfo || {});
+        : buildTextOnlyPrompt(companyInfo || {}, websiteSummary);
 
       let lastOrError = "";
       for (const modelName of models) {
@@ -723,6 +742,7 @@ export async function POST(req: NextRequest) {
             keyUsed: 1,
             totalKeys: 1,
             poolHealth: getPoolHealth("openrouter"),
+            websiteAnalyzed,
             data,
           });
         } catch (err) {
@@ -795,7 +815,7 @@ export async function POST(req: NextRequest) {
               },
             },
           ]
-        : buildTextOnlyPrompt(companyInfo || {});
+        : buildTextOnlyPrompt(companyInfo || {}, websiteSummary);
 
       let lastGroqError = "";
       for (const modelName of models) {
@@ -866,6 +886,7 @@ export async function POST(req: NextRequest) {
             keyUsed: 1,
             totalKeys: 1,
             poolHealth: getPoolHealth("groq"),
+            websiteAnalyzed,
             data,
           });
         } catch (err) {
@@ -900,7 +921,7 @@ export async function POST(req: NextRequest) {
         },
       });
     } else if (companyInfo) {
-      parts.push({ text: buildTextOnlyPrompt(companyInfo) });
+      parts.push({ text: buildTextOnlyPrompt(companyInfo, websiteSummary) });
     }
 
     const requestBody = JSON.stringify({
@@ -1009,6 +1030,7 @@ export async function POST(req: NextRequest) {
             keyUsed: idx + 1,
             totalKeys: allKeys.length,
             poolHealth: getPoolHealth(),
+            websiteAnalyzed,
             data,
           });
         } catch (err) {

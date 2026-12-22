@@ -11,7 +11,7 @@ export interface CustomField {
   isLink?: boolean;
 }
 
-export type ConsentTemplateId = "temp1" | "temp2";
+export type ConsentTemplateId = "temp1" | "temp2" | "temp3";
 
 export interface ConsentTemplateConfig {
   id: ConsentTemplateId;
@@ -29,6 +29,11 @@ export const CONSENT_TEMPLATES: ConsentTemplateConfig[] = [
     id: "temp2",
     name: "Temp 2",
     description: "Single-page Opt-In Authorization",
+  },
+  {
+    id: "temp3",
+    name: "Temp 3 (Verified)",
+    description: "10DLC-verified layout with info table & YES/NO box",
   },
 ];
 
