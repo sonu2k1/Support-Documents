@@ -1,5 +1,44 @@
 import { NextRequest, NextResponse } from "next/server";
 
+/**
+ * Normalize Google Docs URLs from `/open?id=DOCUMENT_ID` (which some portals
+ * treat as identical when ignoring query params) to the canonical path format:
+ * `https://docs.google.com/document/d/DOCUMENT_ID/edit?usp=sharing`
+ */
+function normalizeGoogleDocUrl(rawUrl: string, fallbackId?: string): string {
+  const url = (rawUrl || "").trim();
+  if (url) {
+    try {
+      const parsed = new URL(url);
+      const idFromQuery = parsed.searchParams.get("id");
+      const docPathMatch = parsed.pathname.match(/\/document\/d\/([a-zA-Z0-9_-]+)/);
+
+      if (docPathMatch?.[1]) {
+        return `https://docs.google.com/document/d/${docPathMatch[1]}/edit?usp=sharing`;
+      }
+      if (
+        idFromQuery &&
+        (parsed.hostname.includes("docs.google.com") ||
+          parsed.hostname.includes("drive.google.com"))
+      ) {
+        return `https://docs.google.com/document/d/${idFromQuery}/edit?usp=sharing`;
+      }
+    } catch {
+      const queryMatch = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (queryMatch?.[1]) {
+        return `https://docs.google.com/document/d/${queryMatch[1]}/edit?usp=sharing`;
+      }
+    }
+    return url;
+  }
+
+  if (fallbackId && fallbackId.trim()) {
+    return `https://docs.google.com/document/d/${fallbackId.trim()}/edit?usp=sharing`;
+  }
+
+  return "";
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -41,11 +80,17 @@ export async function POST(req: NextRequest) {
       }, { status: 500 });
     }
 
-    if (data && data.url) {
-      return NextResponse.json({
-        success: true,
-        url: data.url,
-      });
+    if (data && (data.url || data.documentId || data.id)) {
+      const normalizedUrl = normalizeGoogleDocUrl(
+        data.url || "",
+        data.documentId || data.id
+      );
+      if (normalizedUrl) {
+        return NextResponse.json({
+          success: true,
+          url: normalizedUrl,
+        });
+      }
     }
 
     return NextResponse.json(data);
