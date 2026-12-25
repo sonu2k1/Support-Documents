@@ -25,6 +25,7 @@ import {
   X,
   AlertCircle,
   RotateCcw,
+  RefreshCw,
   LayoutTemplate,
   ChevronDown
 } from "lucide-react";
@@ -174,6 +175,11 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
   const [createdDocUrl, setCreatedDocUrl] = useState<string>("");
   const [docError, setDocError] = useState<string>("");
   const [copied, setCopied] = useState<boolean>(false);
+  const [createdDocsByCompany, setCreatedDocsByCompany] = useState<Record<string, string>>({});
+
+  // Unique key per company + active document so "Recreate" only shows for the SAME company & doc
+  const companyDocKey = `${formData.legalCompany.trim().toLowerCase()}|${formData.dba.trim().toLowerCase()}|${formData.website.trim().toLowerCase()}::${activeDoc}`;
+  const isDocAlreadyCreated = Boolean(createdDocsByCompany[companyDocKey]);
 
   useEffect(() => {
     const saved = localStorage.getItem("gapps_script_url");
@@ -211,6 +217,10 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
 
       if (data.success && data.url) {
         setCreatedDocUrl(data.url);
+        setCreatedDocsByCompany((prev) => ({
+          ...prev,
+          [companyDocKey]: data.url,
+        }));
         // Automatically set this URL in the Consent Form links
         if (activeDoc === "privacy") {
           setFormData({
@@ -390,20 +400,33 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
             </button>
           </div>
 
-          {/* Google Docs Link Button */}
+          {/* Google Docs Link / Recreate Button */}
           <GradientActionButton
-            label="Google Docs"
-            title="Create live Google Doc link in your Google Drive"
-            icon={
-              <img
-                src="/google-docs-icon.png"
-                alt="Google Docs"
-                className="w-4 h-4 object-contain flex-shrink-0"
-              />
+            label={isDocAlreadyCreated ? "Recreate" : "Google Docs"}
+            title={
+              isDocAlreadyCreated
+                ? "Google Doc already created for this company — click to recreate"
+                : "Create live Google Doc link in your Google Drive"
             }
-            gradientFrom="#4285F4"
-            gradientTo="#1a73e8"
-            hoverWidthClass="hover:w-[126px]"
+            icon={
+              isDocAlreadyCreated ? (
+                <RefreshCw className="w-4 h-4 text-blue-700 flex-shrink-0" />
+              ) : (
+                <img
+                  src="/google-docs-icon.png"
+                  alt="Google Docs"
+                  className="w-4 h-4 object-contain flex-shrink-0"
+                />
+              )
+            }
+            gradientFrom={isDocAlreadyCreated ? "#f59e0b" : "#4285F4"}
+            gradientTo={isDocAlreadyCreated ? "#2563eb" : "#1a73e8"}
+            hoverWidthClass={isDocAlreadyCreated ? "hover:w-[116px]" : "hover:w-[126px]"}
+            baseClass={
+              isDocAlreadyCreated
+                ? "bg-blue-50 border border-blue-300 shadow-sm"
+                : undefined
+            }
             onClick={handleCreateGoogleDoc}
           />
 
