@@ -22,7 +22,8 @@ import {
   Check,
   ImagePlus,
   Loader2,
-  AlertCircle
+  AlertCircle,
+  Tag
 } from "lucide-react";
 
 interface DocumentFormProps {
@@ -438,8 +439,8 @@ export const DocumentForm: React.FC<DocumentFormProps> = ({
                 Free OCR
               </span>
             </div>
-            <div className="text-[11px] text-slate-500 truncate">
-              Upload, drag &amp; drop, or paste (Cmd+V) — No API needed
+            <div className="text-[11px] text-slate-500">
+              Upload, drop, or paste (Cmd+V)
             </div>
           </div>
         </div>
@@ -464,192 +465,223 @@ export const DocumentForm: React.FC<DocumentFormProps> = ({
 
       {/* Main Standard Fields */}
       <div className="space-y-4">
-        {/* Legal Company */}
-        <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
-            Legal Company Name <span className="text-rose-500">*</span>
-          </label>
-          <div className="relative">
-            <Building2 className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-            <input
-              type="text"
-              name="legalCompany"
-              value={formData.legalCompany}
-              onChange={handleChange}
-              placeholder="e.g. Example Company LLC"
-              className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 font-medium text-slate-800 transition"
-              required
-            />
+        {/* Group 1: Business Identity */}
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+              Business Identity
+            </span>
+            <div className="flex-1 h-px bg-slate-200/80" />
           </div>
-        </div>
 
-        {/* DBA / Brand Name */}
-        <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
-            DBA / Brand Name <span className="text-slate-400 font-normal">(Used in SMS & headers)</span>
-          </label>
-          <input
-            type="text"
-            name="dba"
-            value={formData.dba}
-            onChange={handleDbaChange}
-            placeholder="e.g. Example Brand (defaults to Legal Company if blank)"
-            className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 font-medium text-slate-800 transition"
-          />
-        </div>
-
-        {/* Website URL (Auto-syncs in sample messages) */}
-        <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
-            Website URL <span className="text-rose-500">*</span>
-          </label>
-          <div className="relative">
-            <Globe className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-            <input
-              type="url"
-              name="website"
-              value={formData.website}
-              onChange={handleWebsiteChange}
-              placeholder="https://www.example.com"
-              className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 font-medium text-slate-800 transition"
-              required
-            />
-          </div>
-        </div>
-
-        {/* Business Address */}
-        <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
-            Business Address <span className="text-rose-500">*</span>
-          </label>
-          <div className="relative">
-            <MapPin className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-            <input
-              type="text"
-              name="businessAddress"
-              value={formData.businessAddress}
-              onChange={handleChange}
-              placeholder="Street, City, State ZIP"
-              className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 font-medium text-slate-800 transition"
-              required
-            />
-          </div>
-        </div>
-
-        {/* Phone & Email (2 columns) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {/* Legal Company */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Phone Number <span className="text-rose-500">*</span> <span className="text-[10px] text-slate-400 font-normal">(Numbers only)</span>
+            <label className="block text-[11.5px] font-semibold text-slate-700 mb-1">
+              Legal Company Name <span className="text-rose-500">*</span>
             </label>
-            <div className="relative">
-              <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+            <div className="relative group">
+              <Building2 className="w-4 h-4 text-slate-400 group-focus-within:text-amber-600 absolute left-3 top-2.5 transition-colors" />
+              <input
+                type="text"
+                name="legalCompany"
+                value={formData.legalCompany}
+                onChange={handleChange}
+                placeholder="e.g. Example Company LLC"
+                className="w-full pl-9 pr-3 py-2 text-[13px] bg-white/90 border border-slate-200/90 rounded-xl shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F8CE46]/35 focus:border-amber-400 font-medium text-slate-900 placeholder:text-slate-400 transition"
+                required
+              />
+            </div>
+          </div>
+
+          {/* DBA / Brand Name */}
+          <div>
+            <label className="flex items-center justify-between text-[11.5px] font-semibold text-slate-700 mb-1">
+              <span>DBA / Brand Name</span>
+              <span className="text-[10px] text-slate-400 font-normal">Used in SMS &amp; headers</span>
+            </label>
+            <div className="relative group">
+              <Tag className="w-4 h-4 text-slate-400 group-focus-within:text-amber-600 absolute left-3 top-2.5 transition-colors" />
+              <input
+                type="text"
+                name="dba"
+                value={formData.dba}
+                onChange={handleDbaChange}
+                placeholder="Defaults to Legal Company if blank"
+                className="w-full pl-9 pr-3 py-2 text-[13px] bg-white/90 border border-slate-200/90 rounded-xl shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F8CE46]/35 focus:border-amber-400 font-medium text-slate-900 placeholder:text-slate-400 transition"
+              />
+            </div>
+          </div>
+
+          {/* Website URL (Auto-syncs in sample messages) */}
+          <div>
+            <label className="flex items-center justify-between text-[11.5px] font-semibold text-slate-700 mb-1">
+              <span>Website URL <span className="text-rose-500">*</span></span>
+              <span className="text-[10px] text-emerald-600 font-medium">Auto-syncs SMS</span>
+            </label>
+            <div className="relative group">
+              <Globe className="w-4 h-4 text-slate-400 group-focus-within:text-amber-600 absolute left-3 top-2.5 transition-colors" />
+              <input
+                type="url"
+                name="website"
+                value={formData.website}
+                onChange={handleWebsiteChange}
+                placeholder="https://www.example.com"
+                className="w-full pl-9 pr-3 py-2 text-[13px] bg-white/90 border border-slate-200/90 rounded-xl shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F8CE46]/35 focus:border-amber-400 font-medium text-slate-900 placeholder:text-slate-400 transition"
+                required
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Group 2: Contact & Location */}
+        <div className="space-y-3 pt-1">
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+              Contact &amp; Location
+            </span>
+            <div className="flex-1 h-px bg-slate-200/80" />
+          </div>
+
+          {/* Business Address */}
+          <div>
+            <label className="block text-[11.5px] font-semibold text-slate-700 mb-1">
+              Business Address <span className="text-rose-500">*</span>
+            </label>
+            <div className="relative group">
+              <MapPin className="w-4 h-4 text-slate-400 group-focus-within:text-amber-600 absolute left-3 top-2.5 transition-colors" />
+              <input
+                type="text"
+                name="businessAddress"
+                value={formData.businessAddress}
+                onChange={handleChange}
+                placeholder="Street, City, State ZIP"
+                className="w-full pl-9 pr-3 py-2 text-[13px] bg-white/90 border border-slate-200/90 rounded-xl shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F8CE46]/35 focus:border-amber-400 font-medium text-slate-900 placeholder:text-slate-400 transition"
+                required
+              />
+            </div>
+          </div>
+
+          {/* Phone Number (full width — no cramped wrapping) */}
+          <div>
+            <label className="flex items-center justify-between text-[11.5px] font-semibold text-slate-700 mb-1">
+              <span>Phone Number <span className="text-rose-500">*</span></span>
+              <span className="text-[10px] text-slate-400 font-normal">Numbers only</span>
+            </label>
+            <div className="relative group">
+              <Phone className="w-4 h-4 text-slate-400 group-focus-within:text-amber-600 absolute left-3 top-2.5 transition-colors" />
               <input
                 type="text"
                 name="phoneNumber"
                 inputMode="tel"
                 value={formData.phoneNumber}
                 onChange={handlePhoneChange}
-                placeholder="+15036206011"
-                className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 font-medium text-slate-800 transition"
+                placeholder="+15551234567"
+                className="w-full pl-9 pr-3 py-2 text-[13px] bg-white/90 border border-slate-200/90 rounded-xl shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F8CE46]/35 focus:border-amber-400 font-medium text-slate-900 placeholder:text-slate-400 transition"
                 required
               />
             </div>
           </div>
 
+          {/* Contact Email (full width — long emails stay fully readable) */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-[11.5px] font-semibold text-slate-700 mb-1">
               Contact Email <span className="text-rose-500">*</span>
             </label>
-            <div className="relative">
-              <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+            <div className="relative group">
+              <Mail className="w-4 h-4 text-slate-400 group-focus-within:text-amber-600 absolute left-3 top-2.5 transition-colors" />
               <input
                 type="email"
                 name="email"
                 value={formData.email}
                 onChange={handleChange}
-                placeholder="info@example.com"
-                className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 font-medium text-slate-800 transition"
+                placeholder="support@example.com"
+                className="w-full pl-9 pr-3 py-2 text-[13px] bg-white/90 border border-slate-200/90 rounded-xl shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F8CE46]/35 focus:border-amber-400 font-medium text-slate-900 placeholder:text-slate-400 transition"
                 required
               />
             </div>
           </div>
-        </div>
 
-        {/* Effective Date */}
-        <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">
-            Effective Date
-          </label>
-          <div className="relative">
-            <Calendar className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-            <input
-              type="text"
-              name="effectiveDate"
-              value={formData.effectiveDate}
-              onChange={handleChange}
-              placeholder="e.g. July 2026 or Current Month"
-              className="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 font-medium text-slate-800 transition"
-            />
+          {/* Effective Date */}
+          <div>
+            <label className="flex items-center justify-between text-[11.5px] font-semibold text-slate-700 mb-1">
+              <span>Effective Date</span>
+              <span className="text-[10px] text-slate-400 font-normal">Shown on top of docs</span>
+            </label>
+            <div className="relative group">
+              <Calendar className="w-4 h-4 text-slate-400 group-focus-within:text-amber-600 absolute left-3 top-2.5 transition-colors" />
+              <input
+                type="text"
+                name="effectiveDate"
+                value={formData.effectiveDate}
+                onChange={handleChange}
+                placeholder="e.g. July 2026"
+                className="w-full pl-9 pr-3 py-2 text-[13px] bg-white/90 border border-slate-200/90 rounded-xl shadow-2xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F8CE46]/35 focus:border-amber-400 font-medium text-slate-900 placeholder:text-slate-400 transition"
+              />
+            </div>
           </div>
         </div>
 
         {/* ======================================================== */}
         {/* DYNAMIC CUSTOM FIELDS (ADD / DELETE OPTIONAL FIELDS)     */}
         {/* ======================================================== */}
-        <div className="pt-3 border-t border-slate-200">
-          <div className="flex items-center justify-between mb-2">
+        <div className="pt-3 border-t border-slate-200/80 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => setShowCustomFields(!showCustomFields)}
-              className="text-xs font-bold text-slate-800 flex items-center gap-1.5 hover:text-indigo-600 transition"
+              className="min-w-0 text-xs font-extrabold text-slate-900 flex items-center gap-1.5 hover:text-amber-700 transition"
             >
-              <SlidersHorizontal className="w-4 h-4 text-indigo-600" />
-              <span>Custom Information Fields ({formData.customFields.length})</span>
+              <span className="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center flex-shrink-0">
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+              </span>
+              <span className="truncate">Custom Fields</span>
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900 text-[#F8CE46] tabular-nums flex-shrink-0">
+                {formData.customFields.length}
+              </span>
               {showCustomFields ? (
-                <ChevronUp className="w-3.5 h-3.5 text-slate-400" />
+                <ChevronUp className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
               ) : (
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                <ChevronDown className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
               )}
             </button>
             <button
               type="button"
               onClick={handleAddCustomField}
-              className="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 bg-indigo-50 hover:bg-indigo-100 px-2 py-0.5 rounded-lg border border-indigo-200 transition"
+              className="whitespace-nowrap flex-shrink-0 text-[11px] font-bold text-slate-900 bg-white hover:bg-[#F8CE46]/25 px-2.5 py-1 rounded-full border border-slate-200 hover:border-amber-400 shadow-2xs flex items-center gap-1 transition active:scale-95"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-3 h-3" />
               Add Field
             </button>
           </div>
 
           {showCustomFields && (
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               {formData.customFields.length === 0 ? (
-                <p className="text-[11px] text-slate-400 italic bg-slate-50 p-2.5 rounded-lg border border-dashed border-slate-200">
-                  No extra fields added. Click &quot;+ Add Field&quot; to add custom attributes (e.g. Support Hours, Fax Number, State License, etc.).
-                </p>
+                <div className="text-[11px] text-slate-500 bg-slate-50/80 px-3 py-2.5 rounded-xl border border-dashed border-slate-300/80 leading-relaxed">
+                  Add extra attributes like <span className="font-semibold text-slate-700">Support Hours</span>, <span className="font-semibold text-slate-700">Fax</span>, or <span className="font-semibold text-slate-700">License #</span>.
+                </div>
               ) : (
                 formData.customFields.map((field) => (
-                  <div key={field.id} className="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
+                  <div key={field.id} className="flex items-center gap-1.5 bg-white/90 p-2 rounded-xl border border-slate-200/90 shadow-2xs">
                     <input
                       type="text"
                       value={field.label}
                       onChange={(e) => handleUpdateCustomField(field.id, "label", e.target.value)}
-                      placeholder="Field Name (e.g. Support Hours)"
-                      className="w-1/3 p-1.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-800 font-semibold focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                      placeholder="Label"
+                      className="w-1/3 px-2 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-900 font-semibold focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F8CE46]/35 focus:border-amber-400"
                     />
                     <input
                       type="text"
                       value={field.value}
                       onChange={(e) => handleUpdateCustomField(field.id, "value", e.target.value)}
-                      placeholder="Field Value"
-                      className="flex-1 p-1.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                      placeholder="Value"
+                      className="flex-1 px-2 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F8CE46]/35 focus:border-amber-400"
                     />
                     <button
                       type="button"
                       onClick={() => handleDeleteCustomField(field.id)}
                       title="Delete this field"
-                      className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
+                      className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition flex-shrink-0"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -663,20 +695,24 @@ export const DocumentForm: React.FC<DocumentFormProps> = ({
         {/* ======================================================== */}
         {/* DYNAMIC SAMPLE MESSAGES (BUTTON TO OPEN/EDIT)            */}
         {/* ======================================================== */}
-        <div className="pt-3 border-t border-slate-200">
-          <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center gap-1.5">
-              <MessageSquareText className="w-4 h-4 text-purple-600" />
-              <span className="text-xs font-bold text-slate-800">
-                SMS Sample Messages ({formData.sampleMessages.length})
+        <div className="pt-3 border-t border-slate-200/80 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0 flex items-center gap-1.5">
+              <span className="w-6 h-6 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center flex-shrink-0">
+                <MessageSquareText className="w-3.5 h-3.5" />
+              </span>
+              <span className="text-xs font-extrabold text-slate-900 truncate">
+                Sample Messages
+              </span>
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-600 text-white tabular-nums flex-shrink-0">
+                {formData.sampleMessages.length}
               </span>
             </div>
 
-            {/* Prominent Action Button: Click to edit */}
             <button
               type="button"
               onClick={() => setShowSampleMessages(!showSampleMessages)}
-              className={`text-xs font-semibold px-2.5 py-1 rounded-lg border flex items-center gap-1.5 transition ${
+              className={`whitespace-nowrap flex-shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full border flex items-center gap-1 transition active:scale-95 ${
                 showSampleMessages
                   ? "bg-purple-600 text-white border-purple-600 shadow-xs"
                   : "bg-purple-50 text-purple-700 border-purple-200 hover:bg-purple-100"
@@ -684,13 +720,13 @@ export const DocumentForm: React.FC<DocumentFormProps> = ({
             >
               {showSampleMessages ? (
                 <>
-                  <Check className="w-3.5 h-3.5" />
-                  Done Editing
+                  <Check className="w-3 h-3" />
+                  Done
                 </>
               ) : (
                 <>
-                  <Edit3 className="w-3.5 h-3.5" />
-                  Edit Sample Messages
+                  <Edit3 className="w-3 h-3" />
+                  Edit
                 </>
               )}
             </button>
@@ -698,33 +734,35 @@ export const DocumentForm: React.FC<DocumentFormProps> = ({
 
           {/* Collapsed Compact State */}
           {!showSampleMessages && (
-            <div className="p-3 bg-purple-50/50 rounded-xl border border-purple-100 text-xs flex items-center justify-between">
-              <span className="text-purple-900 font-medium">
-                {formData.sampleMessages.length} messages auto-synced with Website & Brand
+            <div className="px-3 py-2.5 bg-gradient-to-r from-purple-50/90 to-fuchsia-50/50 rounded-xl border border-purple-200/70 text-[11.5px] flex items-center justify-between gap-2">
+              <span className="text-purple-900 font-medium leading-snug">
+                {formData.sampleMessages.length === 0
+                  ? "No messages yet"
+                  : `${formData.sampleMessages.length} synced with Website & Brand`}
               </span>
               <button
                 type="button"
                 onClick={() => setShowSampleMessages(true)}
-                className="text-[11px] font-bold text-purple-700 underline hover:text-purple-900"
+                className="whitespace-nowrap flex-shrink-0 text-[11px] font-bold text-purple-700 hover:text-purple-950 underline underline-offset-2 transition"
               >
-                Customize text
+                Customize
               </button>
             </div>
           )}
 
           {/* Expanded Edit Form */}
           {showSampleMessages && (
-            <div className="space-y-3 bg-slate-50 p-3 rounded-xl border border-purple-200/80 animate-in fade-in duration-150">
-              <div className="flex items-center justify-between pb-1 border-b border-slate-200">
-                <span className="text-[11px] font-medium text-slate-500">
-                  Edit titles & messages below:
+            <div className="space-y-3 bg-gradient-to-b from-purple-50/70 via-white/80 to-purple-50/40 p-3 rounded-2xl border border-purple-200/80 shadow-xs">
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-purple-100">
+                <span className="text-[11px] font-semibold text-purple-900/70">
+                  Edit titles &amp; SMS text
                 </span>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={handleRegenerateSamples}
                     title="Reset sample messages to default using current brand & website"
-                    className="text-[11px] font-medium text-slate-600 hover:text-slate-900 flex items-center gap-1 bg-white hover:bg-slate-100 px-2 py-0.5 rounded border border-slate-200 transition"
+                    className="whitespace-nowrap text-[11px] font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1 bg-white hover:bg-slate-50 px-2.5 py-1 rounded-full border border-slate-200 shadow-2xs transition active:scale-95"
                   >
                     <RefreshCw className="w-3 h-3" />
                     Reset
@@ -733,115 +771,180 @@ export const DocumentForm: React.FC<DocumentFormProps> = ({
                     type="button"
                     onClick={handleAddSampleMessage}
                     title="Add a new custom sample message"
-                    className="text-[11px] font-semibold text-purple-700 hover:text-purple-900 flex items-center gap-1 bg-purple-100 hover:bg-purple-200 px-2 py-0.5 rounded-lg border border-purple-200 transition"
+                    className="whitespace-nowrap text-[11px] font-bold text-white bg-purple-600 hover:bg-purple-700 flex items-center gap-1 px-2.5 py-1 rounded-full shadow-2xs transition active:scale-95"
                   >
-                    <Plus className="w-3.5 h-3.5" />
+                    <Plus className="w-3 h-3" />
                     Add
                   </button>
                 </div>
               </div>
 
               {formData.sampleMessages.length === 0 ? (
-                <p className="text-[11px] text-slate-400 italic">
-                  No sample messages. Click &quot;+ Add&quot; to add one.
-                </p>
+                <div className="text-[11.5px] text-purple-800/70 text-center py-5 px-3 bg-white/80 rounded-xl border border-dashed border-purple-200">
+                  No sample messages yet. Click <strong>+ Add</strong> to create one.
+                </div>
               ) : (
-                formData.sampleMessages.map((item, idx) => (
-                  <div key={item.id} className="bg-white p-3 rounded-xl border border-slate-200 shadow-sm space-y-2">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 flex-1">
-                        <span className="text-[11px] font-bold text-purple-700">#{idx + 1}</span>
-                        <input
-                          type="text"
-                          value={item.title}
-                          onChange={(e) => handleUpdateSampleMessage(item.id, "title", e.target.value)}
-                          placeholder="e.g. Customer Care, Marketing, Alert"
-                          className="w-full text-xs font-bold text-slate-800 border-b border-transparent hover:border-slate-300 focus:border-purple-500 focus:outline-none px-1 py-0.5"
-                        />
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteSampleMessage(item.id)}
-                        title="Delete this sample message"
-                        className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded transition"
+                <div className="space-y-2.5">
+                  {formData.sampleMessages.map((item, idx) => {
+                    const hasStop = /\bSTOP\b/i.test(item.message);
+                    const charCount = item.message.length;
+                    return (
+                      <div
+                        key={item.id}
+                        className="group bg-white rounded-2xl border border-purple-100 hover:border-purple-300 shadow-2xs overflow-hidden transition-colors"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
+                        {/* Card Header */}
+                        <div className="flex items-center gap-2 px-3 py-2 bg-purple-50/50 border-b border-purple-100/80">
+                          <span className="w-5 h-5 rounded-full bg-purple-600 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0 shadow-2xs">
+                            {idx + 1}
+                          </span>
+                          <input
+                            type="text"
+                            value={item.title}
+                            onChange={(e) => handleUpdateSampleMessage(item.id, "title", e.target.value)}
+                            placeholder="Message title (e.g. Customer Care)"
+                            className="flex-1 min-w-0 text-xs font-bold text-slate-900 bg-transparent border-b border-transparent focus:border-purple-500 focus:outline-none py-0.5 truncate"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteSampleMessage(item.id)}
+                            title="Delete this sample message"
+                            className="p-1 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition flex-shrink-0"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
 
-                    <textarea
-                      rows={3}
-                      value={item.message}
-                      onChange={(e) => handleUpdateSampleMessage(item.id, "message", e.target.value)}
-                      placeholder="Enter the sample message body..."
-                      className="w-full p-2 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-800 focus:bg-white focus:outline-none focus:ring-1 focus:ring-purple-500"
-                    />
-                  </div>
-                ))
+                        {/* SMS Bubble Body */}
+                        <div className="p-2.5 space-y-2">
+                          <textarea
+                            rows={3}
+                            value={item.message}
+                            onChange={(e) => handleUpdateSampleMessage(item.id, "message", e.target.value)}
+                            placeholder="Enter the SMS sample message body..."
+                            className="w-full px-3 py-2 text-[12px] leading-relaxed bg-slate-50/80 border border-slate-200/80 rounded-xl text-slate-800 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-400 resize-y transition"
+                          />
+                          <div className="flex items-center justify-between gap-2 px-0.5">
+                            <span
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                                hasStop
+                                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200/70"
+                                  : "bg-amber-50 text-amber-700 border border-amber-200/70"
+                              }`}
+                            >
+                              {hasStop ? (
+                                <>
+                                  <Check className="w-2.5 h-2.5" />
+                                  STOP opt-out included
+                                </>
+                              ) : (
+                                <>Add &quot;Reply STOP to opt out&quot;</>
+                              )}
+                            </span>
+                            <span className="text-[10px] font-mono text-slate-400 tabular-nums">
+                              {charCount} chars
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               )}
 
-              <div className="flex justify-between items-center pt-1">
-                <span className="text-[10px] text-slate-500 italic">
-                  * Note: Carrier STOP/HELP compliance is automatically appended.
-                </span>
-                <button
-                  type="button"
-                  onClick={handleAddSampleMessage}
-                  className="text-xs font-semibold text-purple-700 hover:text-purple-900 flex items-center gap-1 py-1"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  Add another sample message
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={handleAddSampleMessage}
+                className="w-full py-2 px-3 rounded-xl border border-dashed border-purple-300 bg-white/70 hover:bg-purple-50 text-purple-700 hover:text-purple-900 text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-[0.99]"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Add another sample message
+              </button>
             </div>
           )}
         </div>
 
-        {/* Opt-In Links (Collapsible/Advanced) */}
-        <div className="pt-2 border-t border-slate-100">
-          <div className="text-xs font-semibold text-slate-600 mb-2 flex items-center gap-1.5">
-            <Link2 className="w-3.5 h-3.5 text-indigo-500" />
-            Consent Form Links (Optional)
+        {/* Consent Form Links (Optional) */}
+        <div className="pt-3 border-t border-slate-200/80 space-y-2.5">
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+              Consent Form Links (Optional)
+            </span>
+            <div className="flex-1 h-px bg-slate-200/80" />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             <div>
-              <label className="block text-[11px] text-slate-500 mb-0.5">Privacy Policy URL</label>
-              <input
-                type="url"
-                name="privacyPolicyUrl"
-                value={formData.privacyPolicyUrl || ""}
-                onChange={handleChange}
-                placeholder={`${formData.website ? formData.website + '/privacy-policy' : 'https://...'}`}
-                className="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-800 focus:bg-white focus:border-indigo-500 focus:outline-none"
-              />
+              <label className="block text-[11.5px] font-semibold text-slate-700 mb-1">
+                Privacy Policy URL
+              </label>
+              <div className="relative group">
+                <Link2 className="w-3.5 h-3.5 text-slate-400 group-focus-within:text-amber-600 absolute left-3 top-2.5 transition-colors" />
+                <input
+                  type="url"
+                  name="privacyPolicyUrl"
+                  value={formData.privacyPolicyUrl || ""}
+                  onChange={handleChange}
+                  placeholder={formData.website ? `${formData.website}/privacy-policy` : "https://..."}
+                  className="w-full pl-8 pr-3 py-2 text-xs bg-white/90 border border-slate-200/90 rounded-xl shadow-2xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-amber-400 focus:ring-2 focus:ring-[#F8CE46]/35 focus:outline-none transition"
+                />
+              </div>
             </div>
             <div>
-              <label className="block text-[11px] text-slate-500 mb-0.5">Terms & Conditions URL</label>
-              <input
-                type="url"
-                name="termsUrl"
-                value={formData.termsUrl || ""}
-                onChange={handleChange}
-                placeholder={`${formData.website ? formData.website + '/terms-and-conditions' : 'https://...'}`}
-                className="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg text-slate-800 focus:bg-white focus:border-indigo-500 focus:outline-none"
-              />
+              <label className="block text-[11.5px] font-semibold text-slate-700 mb-1">
+                Terms &amp; Conditions URL
+              </label>
+              <div className="relative group">
+                <Link2 className="w-3.5 h-3.5 text-slate-400 group-focus-within:text-amber-600 absolute left-3 top-2.5 transition-colors" />
+                <input
+                  type="url"
+                  name="termsUrl"
+                  value={formData.termsUrl || ""}
+                  onChange={handleChange}
+                  placeholder={formData.website ? `${formData.website}/terms-and-conditions` : "https://..."}
+                  className="w-full pl-8 pr-3 py-2 text-xs bg-white/90 border border-slate-200/90 rounded-xl shadow-2xs text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-amber-400 focus:ring-2 focus:ring-[#F8CE46]/35 focus:outline-none transition"
+                />
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Highlighting Toggle */}
-        <div className="pt-2">
-          <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-700 bg-amber-50/70 border border-amber-200/70 rounded-xl p-2.5 hover:bg-amber-100/50 transition">
-            <input
-              type="checkbox"
-              checked={highlightFields}
-              onChange={(e) => setHighlightFields(e.target.checked)}
-              className="w-4 h-4 text-amber-600 rounded focus:ring-amber-500"
-            />
-            <span className="font-medium">
-              Highlight dynamic fields in preview
+        {/* Highlighting Toggle Switch */}
+        <div className="pt-1">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={highlightFields}
+            onClick={() => setHighlightFields(!highlightFields)}
+            className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border transition-all duration-200 active:scale-[0.99] ${
+              highlightFields
+                ? "bg-gradient-to-r from-[#F8CE46]/25 via-amber-50/90 to-white border-amber-400/80 shadow-xs"
+                : "bg-white/70 border-slate-200 hover:bg-white"
+            }`}
+          >
+            <div className="flex items-center gap-2 text-left min-w-0">
+              <span
+                className={`w-2 h-2 rounded-full flex-shrink-0 transition-colors ${
+                  highlightFields ? "bg-amber-500" : "bg-slate-300"
+                }`}
+              />
+              <span className="text-xs font-bold text-slate-800 truncate">
+                Highlight dynamic fields
+              </span>
+            </div>
+            <span
+              className={`relative w-9 h-5 rounded-full flex-shrink-0 transition-colors duration-200 ${
+                highlightFields ? "bg-slate-900" : "bg-slate-300"
+              }`}
+            >
+              <span
+                className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full shadow-xs transition-transform duration-200 ${
+                  highlightFields
+                    ? "translate-x-4 bg-[#F8CE46]"
+                    : "translate-x-0 bg-white"
+                }`}
+              />
             </span>
-          </label>
+          </button>
         </div>
       </div>
     </div>

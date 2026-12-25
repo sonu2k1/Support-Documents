@@ -23,7 +23,28 @@ import {
   Check,
   MessageSquareText,
   ChevronDown,
+  ShieldCheck,
+  Bell,
+  Headphones,
+  Truck,
+  ShieldAlert,
+  GraduationCap,
+  Megaphone,
+  Vote,
+  Radio,
 } from "lucide-react";
+
+const USE_CASE_ICONS: Record<BusinessUseCase, React.ComponentType<{ className?: string }>> = {
+  "Two-factor Authentication": ShieldCheck,
+  "Account Notification": Bell,
+  "Customer Care": Headphones,
+  "Delivery Notification": Truck,
+  "Fraud Alert": ShieldAlert,
+  "Higher Education": GraduationCap,
+  Marketing: Megaphone,
+  "Polling and Voting": Vote,
+  "Public Service Announcement": Radio,
+};
 
 const AI_PROVIDERS: Array<{
   id: AiProvider;
@@ -717,12 +738,17 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
       </div>
 
       {/* Select Business Use-cases (9 Official Options) */}
-      <div className="bg-white/70 backdrop-blur-xs rounded-2xl border border-white/80 shadow-xs p-3.5 space-y-2.5">
-        <div className="flex items-center justify-between gap-1">
-          <div>
-            <h3 className="text-xs font-bold text-slate-900">
-              Business Use-cases ({(formData.selectedUseCases || []).length}/9)
-            </h3>
+      <div className="bg-white/75 backdrop-blur-md rounded-2xl border border-white/90 shadow-sm p-3.5 space-y-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-2">
+              <h3 className="text-xs font-extrabold text-slate-900 tracking-tight">
+                Business Use-cases
+              </h3>
+              <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-900 text-[#F8CE46] tabular-nums">
+                {(formData.selectedUseCases || []).length}/9
+              </span>
+            </div>
             <p className="text-[10.5px] text-slate-500">
               Select use-cases &amp; generate matching samples
             </p>
@@ -736,11 +762,15 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
                   (formData.selectedUseCases || []).join(", ")
                 )
               }
-              className="px-2 py-1 text-[10.5px] font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg flex items-center gap-1 transition"
+              className={`px-2.5 py-1 text-[10.5px] font-bold rounded-full border flex items-center gap-1 transition active:scale-95 ${
+                copiedKey === "selectedUseCases"
+                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                  : "bg-white hover:bg-slate-50 text-slate-700 border-slate-200 shadow-2xs"
+              }`}
             >
               {copiedKey === "selectedUseCases" ? (
                 <>
-                  <Check className="w-3 h-3 text-emerald-600" />
+                  <Check className="w-3 h-3" />
                   Copied
                 </>
               ) : (
@@ -756,23 +786,48 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
         <div className="grid grid-cols-1 gap-1.5">
           {BUSINESS_USE_CASES.map((uc) => {
             const isChecked = (formData.selectedUseCases || []).includes(uc);
+            const Icon = USE_CASE_ICONS[uc];
             return (
-              <label
+              <button
                 key={uc}
-                className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-[11.5px] cursor-pointer transition select-none ${
+                type="button"
+                role="checkbox"
+                aria-checked={isChecked}
+                onClick={() => handleToggleUseCase(uc)}
+                className={`group w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl border text-left transition-all duration-200 ease-out active:scale-[0.98] ${
                   isChecked
-                    ? "bg-indigo-50 border-indigo-300 text-indigo-900 font-semibold"
-                    : "bg-slate-50/70 border-slate-200 text-slate-700 hover:bg-slate-100"
+                    ? "bg-gradient-to-r from-[#F8CE46]/25 via-amber-50/90 to-white border-amber-400/80 shadow-xs"
+                    : "bg-white/65 border-slate-200/80 hover:bg-white hover:border-slate-300 hover:shadow-2xs"
                 }`}
               >
-                <input
-                  type="checkbox"
-                  checked={isChecked}
-                  onChange={() => handleToggleUseCase(uc)}
-                  className="w-3.5 h-3.5 flex-shrink-0 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-                />
-                <span className="leading-tight">{uc}</span>
-              </label>
+                <span
+                  className={`w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors duration-200 ${
+                    isChecked
+                      ? "bg-[#F8CE46] text-slate-950 shadow-2xs"
+                      : "bg-slate-100 text-slate-500 group-hover:bg-slate-200/80 group-hover:text-slate-700"
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                </span>
+                <span
+                  className={`flex-1 min-w-0 text-[11.5px] leading-tight truncate transition-colors ${
+                    isChecked
+                      ? "font-bold text-slate-950"
+                      : "font-medium text-slate-700 group-hover:text-slate-900"
+                  }`}
+                >
+                  {uc}
+                </span>
+                <span
+                  className={`w-4 h-4 rounded-md flex items-center justify-center flex-shrink-0 border transition-all duration-200 ${
+                    isChecked
+                      ? "bg-slate-900 border-slate-900 text-[#F8CE46] scale-100"
+                      : "bg-white border-slate-300 text-transparent group-hover:border-slate-400 scale-95"
+                  }`}
+                >
+                  <Check className="w-2.5 h-2.5 stroke-[3]" />
+                </span>
+              </button>
             );
           })}
         </div>
@@ -782,18 +837,19 @@ export const AiAssistantPanel: React.FC<AiAssistantPanelProps> = ({
             type="button"
             disabled={isGeneratingSelected || isGeneratingOptIn || isExtracting}
             onClick={handleGenerateForSelectedUseCases}
-            className="w-full py-2 px-3 rounded-xl bg-[#F8CE46] hover:bg-[#f0c22e] text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition active:scale-[0.98] disabled:opacity-60"
+            className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-[#F8CE46] to-amber-400 hover:from-[#f0c22e] hover:to-amber-300 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 shadow-sm hover:shadow transition-all duration-200 active:scale-[0.98] disabled:opacity-60"
           >
             {isGeneratingSelected ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>Generating for {(formData.selectedUseCases || []).length} selected...</span>
+                <span>Generating samples...</span>
               </>
             ) : (
               <>
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>
-                  Generate Samples for Selected ({(formData.selectedUseCases || []).length})
+                <span>Generate Samples for Selected</span>
+                <span className="px-1.5 py-0.5 rounded-full bg-slate-900 text-[#F8CE46] text-[10px] font-bold tabular-nums leading-none">
+                  {(formData.selectedUseCases || []).length}
                 </span>
               </>
             )}

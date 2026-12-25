@@ -644,138 +644,226 @@ export const DocumentViewer: React.FC<DocumentViewerProps> = ({
       {/* GOOGLE DOC GENERATION MODAL                              */}
       {/* ======================================================== */}
       {docModalOpen && (
-        <div className="absolute inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h3 className="font-bold text-slate-900 flex items-center gap-2 text-base">
-                <Cloud className="w-5 h-5 text-blue-600" />
-                Google Doc Link Generator
-              </h3>
-              <button
-                onClick={() => setDocModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-md flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="google-doc-modal-title"
+          onClick={() => !isCreatingDoc && setDocModalOpen(false)}
+        >
+          <div
+            className="org-alert-card relative bg-white/95 backdrop-blur-xl rounded-3xl max-w-lg w-full shadow-2xl border border-white/80 overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Top gradient accent strip */}
+            <div className="h-1.5 w-full bg-gradient-to-r from-[#4285F4] via-[#6366f1] to-[#10b981]" />
 
-            {/* Loading State */}
-            {isCreatingDoc && (
-              <div className="py-8 flex flex-col items-center justify-center space-y-3 text-center">
-                <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
-                <p className="text-sm font-semibold text-slate-800">
-                  Creating live Google Doc in Google Drive...
-                </p>
-                <p className="text-xs text-slate-500">
-                  Setting public view permissions and fetching share link
-                </p>
-              </div>
-            )}
-
-            {/* Success State */}
-            {!isCreatingDoc && createdDocUrl && (
-              <div className="space-y-4 py-2">
-                <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-start gap-2.5">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-                  <div className="text-xs text-emerald-950">
-                    <p className="font-bold">Google Doc Successfully Created!</p>
-                    <p className="text-emerald-800 mt-0.5">
-                      This link has been automatically applied to your <strong>SMS Consent Form</strong> ({activeDoc === "privacy" ? "Privacy Policy Link" : "Terms & Conditions Link"}).
+            <div className="p-6 space-y-5">
+              {/* Header */}
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center shadow-xs flex-shrink-0">
+                    <img
+                      src="/google-docs-icon.png"
+                      alt="Google Docs"
+                      className="w-6 h-6 object-contain"
+                    />
+                  </div>
+                  <div>
+                    <h3
+                      id="google-doc-modal-title"
+                      className="font-extrabold text-slate-900 text-base leading-tight"
+                    >
+                      Google Doc Link Generator
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      {activeDoc === "privacy"
+                        ? "1. Privacy Policy"
+                        : activeDoc === "terms"
+                          ? "2. SMS Terms & Conditions"
+                          : "3. SMS Consent Form"}
                     </p>
                   </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => setDocModalOpen(false)}
+                  aria-label="Close modal"
+                  className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-full transition"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
 
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-semibold text-slate-700">
-                    Shareable Google Docs Link:
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      readOnly
-                      value={createdDocUrl}
-                      className="flex-1 p-2 text-xs font-mono bg-slate-50 border border-slate-200 rounded-lg text-slate-800 focus:outline-none"
+              {/* Loading State */}
+              {isCreatingDoc && (
+                <div className="py-10 flex flex-col items-center justify-center text-center space-y-4">
+                  <div className="relative w-16 h-16 flex items-center justify-center">
+                    <div className="absolute inset-0 rounded-2xl border-2 border-blue-100 border-t-blue-600 animate-spin" />
+                    <img
+                      src="/google-docs-icon.png"
+                      alt="Google Docs"
+                      className="w-7 h-7 object-contain"
                     />
-                    <button
-                      onClick={handleCopyLink}
-                      className="px-3 py-2 text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white rounded-lg flex items-center gap-1.5 transition"
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-sm font-bold text-slate-900">
+                      Creating live Google Doc...
+                    </p>
+                    <p className="text-xs text-slate-500 max-w-xs">
+                      Generating styled document in Google Drive and preparing a shareable link
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Success State */}
+              {!isCreatingDoc && createdDocUrl && (
+                <div className="space-y-5">
+                  <div className="bg-gradient-to-br from-emerald-50 to-teal-50/70 border border-emerald-200/80 rounded-2xl p-4 flex items-start gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-sm flex-shrink-0">
+                      <CheckCircle2 className="w-5 h-5" />
+                    </div>
+                    <div className="text-xs space-y-1 min-w-0">
+                      <p className="font-bold text-emerald-950 text-sm">
+                        Document ready to share!
+                      </p>
+                      <p className="text-emerald-800 leading-relaxed">
+                        {activeDoc === "consent" ? (
+                          <>Your shareable SMS Consent Form link has been created.</>
+                        ) : (
+                          <>
+                            Automatically synced to your{" "}
+                            <strong className="text-emerald-950">SMS Consent Form</strong>{" "}
+                            as the{" "}
+                            <span className="font-semibold underline decoration-emerald-400 underline-offset-2">
+                              {activeDoc === "privacy"
+                                ? "Privacy Policy Link"
+                                : "Terms & Conditions Link"}
+                            </span>
+                            .
+                          </>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Shareable Link Box */}
+                  <div className="space-y-2">
+                    <label className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      <span>Shareable Google Docs Link</span>
+                      <span className="text-emerald-600 normal-case font-semibold tracking-normal">
+                        Anyone with link
+                      </span>
+                    </label>
+                    <div className="flex items-center gap-2 p-1.5 bg-slate-50 border border-slate-200 rounded-2xl focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-500/15 transition">
+                      <input
+                        type="text"
+                        readOnly
+                        value={createdDocUrl}
+                        onFocus={(e) => e.currentTarget.select()}
+                        className="flex-1 min-w-0 px-2.5 py-1.5 text-xs font-mono bg-transparent text-slate-800 focus:outline-none truncate"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleCopyLink}
+                        className={`px-3.5 py-2 text-xs font-bold rounded-xl flex items-center gap-1.5 transition active:scale-95 flex-shrink-0 ${
+                          copied
+                            ? "bg-emerald-600 text-white shadow-sm"
+                            : "bg-slate-900 hover:bg-slate-800 text-white shadow-sm"
+                        }`}
+                      >
+                        {copied ? (
+                          <>
+                            <Check className="w-3.5 h-3.5" />
+                            <span>Copied!</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5" />
+                            <span>Copy</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Actions */}
+                  <div className="flex items-center justify-end gap-2.5 pt-1">
+                    <a
+                      href={createdDocUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="px-4 py-2.5 text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-xl border border-blue-200/80 flex items-center gap-1.5 transition active:scale-95"
                     >
-                      {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                      {copied ? "Copied" : "Copy"}
+                      <span>Open Google Doc</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setDocModalOpen(false)}
+                      className="px-5 py-2.5 text-xs font-bold bg-[#F8CE46] hover:bg-[#f0c22e] text-slate-950 rounded-xl shadow-sm transition active:scale-95"
+                    >
+                      Done
                     </button>
                   </div>
                 </div>
+              )}
 
-                <div className="flex justify-end gap-2 pt-2">
-                  <a
-                    href={createdDocUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="px-4 py-2 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg border border-blue-200 flex items-center gap-1.5 transition"
-                  >
-                    Open Google Doc
-                    <ExternalLink className="w-3.5 h-3.5" />
-                  </a>
-                  <button
-                    onClick={() => setDocModalOpen(false)}
-                    className="px-4 py-2 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition"
-                  >
-                    Done
-                  </button>
-                </div>
-              </div>
-            )}
+              {/* Error State */}
+              {!isCreatingDoc && docError && (
+                <div className="space-y-4">
+                  <div className="bg-rose-50 border border-rose-200 rounded-2xl p-4 flex items-start gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-rose-500 text-white flex items-center justify-center shadow-sm flex-shrink-0">
+                      <AlertCircle className="w-5 h-5" />
+                    </div>
+                    <div className="text-xs text-rose-950 space-y-1">
+                      <p className="font-bold text-sm">Authorization Notice</p>
+                      <p className="text-rose-800 leading-relaxed break-words">{docError}</p>
+                    </div>
+                  </div>
 
-            {/* Error State */}
-            {!isCreatingDoc && docError && (
-              <div className="space-y-4 py-2">
-                <div className="bg-rose-50 border border-rose-200 rounded-xl p-3 flex items-start gap-2.5">
-                  <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
-                  <div className="text-xs text-rose-950 space-y-1">
-                    <p className="font-bold">Authorization Notice</p>
-                    <p className="text-rose-800">{docError}</p>
+                  <div className="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2 text-xs text-slate-700">
+                    <p className="font-bold text-slate-900">How to fix in 1 minute:</p>
+                    <ol className="list-decimal pl-4 space-y-1 text-slate-600 text-[11.5px] leading-relaxed">
+                      <li>Open your Google Apps Script project.</li>
+                      <li>Click <strong>Deploy ➔ Manage deployments ➔ Edit (Pencil icon)</strong>.</li>
+                      <li>Under <strong>&quot;Who has access&quot;</strong>, change from <em>&quot;Anyone within emitrr.com&quot;</em> to <strong>&quot;Anyone&quot;</strong>.</li>
+                      <li>Click <strong>Deploy</strong> and retry.</li>
+                    </ol>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      Google Apps Script Web App URL
+                    </label>
+                    <input
+                      type="url"
+                      value={webhookUrl}
+                      onChange={(e) => handleSaveWebhook(e.target.value)}
+                      className="w-full px-3 py-2 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400"
+                    />
+                  </div>
+
+                  <div className="flex justify-end gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setDocModalOpen(false)}
+                      className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleCreateGoogleDoc}
+                      className="px-5 py-2 text-xs font-bold bg-[#F8CE46] hover:bg-[#f0c22e] text-slate-950 rounded-xl shadow-sm transition active:scale-95"
+                    >
+                      Retry
+                    </button>
                   </div>
                 </div>
-
-                <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2 text-xs text-slate-700">
-                  <p className="font-semibold text-slate-900">How to fix in 1 minute:</p>
-                  <ol className="list-decimal pl-4 space-y-1 text-slate-600 text-[11.5px]">
-                    <li>Open your Google Apps Script project.</li>
-                    <li>Click <strong>Deploy ➔ Manage deployments ➔ Edit (Pencil icon)</strong>.</li>
-                    <li>Under <strong>&quot;Who has access&quot;</strong>, change from <em>&quot;Anyone within emitrr.com&quot;</em> to <strong>&quot;Anyone&quot;</strong>.</li>
-                    <li>Click <strong>Deploy</strong> and you&apos;re all set!</li>
-                  </ol>
-                </div>
-
-                {/* Edit Webhook URL input */}
-                <div className="space-y-1 pt-1">
-                  <label className="block text-[11px] font-semibold text-slate-700">
-                    Google Apps Script Web App URL:
-                  </label>
-                  <input
-                    type="url"
-                    value={webhookUrl}
-                    onChange={(e) => handleSaveWebhook(e.target.value)}
-                    className="w-full p-2 text-xs font-mono bg-white border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-                  />
-                </div>
-
-                <div className="flex justify-end gap-2 pt-2">
-                  <button
-                    onClick={() => setDocModalOpen(false)}
-                    className="px-3 py-1.5 text-xs text-slate-600 hover:text-slate-800"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    onClick={handleCreateGoogleDoc}
-                    className="px-4 py-1.5 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition"
-                  >
-                    Retry
-                  </button>
-                </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
       )}
